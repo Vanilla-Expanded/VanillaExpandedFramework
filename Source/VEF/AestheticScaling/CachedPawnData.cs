@@ -95,6 +95,7 @@ namespace VEF.AestheticScaling
         public float renderPosOffset = 0;
         public Vector3 vCosmeticScale = Vector3.one;
         public bool isHumanlike = false;
+		public bool scalesRender;
 
         // Health data.
         public float healthMultiplier = 1;
@@ -229,6 +230,7 @@ namespace VEF.AestheticScaling
 				bodyRenderSize = GetBodyRenderSize(percentChangeCosmetic);
 				headRenderSize = GetHeadRenderSize(bodyRenderSize) * headScaleStat;
 				vCosmeticScale = new Vector3(bodyRenderSize * bodyLifeStageCosmeticScale.x, 1, bodyRenderSize * bodyLifeStageCosmeticScale.y);
+				scalesRender = vCosmeticScale.x != 1f || vCosmeticScale.z != 1f || (isHumanlike && headRenderSize != 1f);
 				renderPosOffset = GetYPositionOffset(bodyRenderSize, renderOffsetVal);
 				renderCacheOff = geneExts.Any(x => x.renderCacheOff);
 

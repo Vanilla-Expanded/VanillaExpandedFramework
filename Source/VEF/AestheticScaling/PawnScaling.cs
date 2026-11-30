@@ -1,5 +1,6 @@
 using Verse;
 using Waylith.Injection;
+using System.Runtime.CompilerServices;
 
 namespace VEF.AestheticScaling
 {
@@ -10,6 +11,7 @@ namespace VEF.AestheticScaling
 
 		private static CachedPawnData Create(Pawn pawn) => new(pawn);
 
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public static ref CachedPawnData ScalingData(this Pawn pawn)
 		{
 			ref var data = ref pawn.ScalingDataField();
