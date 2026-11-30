@@ -43,12 +43,12 @@ public static class VanillaExpandedFramework_ResearchProjectDef_CanBeResearchedA
         return matcher.Instructions();
     }
 
-    private static bool AreBenchesEquivalent(ThingDef actualBench, ThingDef requiredBench)
-    {
-        if (actualBench == requiredBench)
-            return true;
+	internal static bool AreBenchesEquivalent(ThingDef actualBench, ThingDef requiredBench)
+	{
+		if (actualBench == requiredBench)
+			return true;
 
-        var extension = requiredBench.GetModExtension<ResearchBuildingExtension>();
-        return extension != null && !extension.equivalentBenches.NullOrEmpty() && extension.equivalentBenches.Contains(actualBench);
-    }
+		var extension = requiredBench.GetModExtension<ResearchBuildingExtension>();
+		return extension != null && !extension.equivalentBenches.NullOrEmpty() && extension.equivalentBenches.Contains(actualBench);
+	}
 }

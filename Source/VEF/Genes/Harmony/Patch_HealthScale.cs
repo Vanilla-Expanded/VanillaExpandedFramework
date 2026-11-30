@@ -18,13 +18,9 @@ namespace VEF.Genes
     [HarmonyPatch(typeof(Pawn), "HealthScale", MethodType.Getter)]
     public static class VanillaExpandedFramework_Pawn_HealthScale
     {
-        [HarmonyPostfix]
-        public static void HealthScale_Postfix(ref float __result, Pawn __instance)
-        {
-            if(PawnDataCache.GetPawnDataCache(__instance) is CachedPawnData data)
-            {
-                __result *= data.healthMultiplier;
-            }
-        }
+		public static void Postfix(ref float __result, Pawn __instance)
+		{
+			__result *= __instance.ComputedScalingData().healthMultiplier;
+		}
     }
 }

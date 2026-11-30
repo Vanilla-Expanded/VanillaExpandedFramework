@@ -22,16 +22,16 @@ namespace PipeSystem
 
       
 
-        public override void CompTickRare()
-        {
-            base.CompTickRare();
-            if (ShouldPushHeatNow && !(parent is MinifiedThing))
-            {
-                float overclock = AdvancedProcessor.overclockMultiplier;
+		public override void CompTickRare()
+		{
+			base.CompTickRare();
+			if (ShouldPushHeatNow && parent.Spawned)
+			{
+				float overclock = AdvancedProcessor.overclockMultiplier;
                  
-                GenTemperature.PushHeat(parent.PositionHeld, parent.MapHeld, Props.heatPerSecond * parent.GetStatValue(PSDefOf.VEF_FactoryHeatPerSecondFactor) * 4.16666651f * (IdleFrac + (1 - IdleFrac) * overclock * overclock));
-            }
-        }
+				GenTemperature.PushHeat(parent.PositionHeld, parent.MapHeld, Props.heatPerSecond * parent.GetStatValue(PSDefOf.VEF_FactoryHeatPerSecondFactor) * 4.16666651f * (IdleFrac + (1 - IdleFrac) * overclock * overclock));
+			}
+		}
 
       
 

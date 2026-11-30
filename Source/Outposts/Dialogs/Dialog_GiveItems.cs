@@ -27,50 +27,51 @@ namespace Outposts
 
         public override float Margin => 17f;
 
-        public override void DoWindowContents(Rect inRect)
-        {
-            GUI.BeginGroup(inRect);
-            var rect = inRect.AtZero();
-            rect.yMin += 30f;
-            DoBottomButtons(rect);
-            itemsTransfer.OnGUI(rect);
-            GUI.EndGroup();
-        }
+		public override void DoWindowContents(Rect inRect)
+		{
+			GUI.BeginGroup(inRect);
+			var rect = inRect.AtZero();
+			rect.yMin += 30f;
+			DoBottomButtons(rect);
+			rect.yMax -= BottomButtonSize.y;
+			itemsTransfer.OnGUI(rect);
+			GUI.EndGroup();
+		}
 
-        private void DoBottomButtons(Rect rect)
-        {
-            var rect2 = new Rect(rect.width - BottomButtonSize.x, rect.height - 40f, BottomButtonSize.x, BottomButtonSize.y);
-            if (Widgets.ButtonText(rect2, "Outposts.Give".Translate()))
-            {
-                foreach (var transferable in transferables)
-                    while (transferable.HasAnyThing && transferable.CountToTransfer > 0)
-                    {
-                        var thing = transferable.things.Pop();
-                        if (thing.stackCount <= transferable.CountToTransfer)
-                        {
-                            transferable.AdjustBy(-thing.stackCount);
-                            thing.holdingOwner?.Remove(thing);
-                            outpost.AddItem(thing);
-                        }
-                        else
-                        {
-                            outpost.AddItem(thing.SplitOff(transferable.CountToTransfer));
-                            transferable.AdjustTo(0);
-                            transferable.things.Add(thing);
-                        }
-                    }
+		private void DoBottomButtons(Rect rect)
+		{
+			var rect2 = new Rect(rect.width - BottomButtonSize.x, rect.yMax - BottomButtonSize.y, BottomButtonSize.x, BottomButtonSize.y);
+			if (Widgets.ButtonText(rect2, "Outposts.Give".Translate()))
+			{
+				foreach (var transferable in transferables)
+					while (transferable.HasAnyThing && transferable.CountToTransfer > 0)
+					{
+						var thing = transferable.things.Pop();
+						if (thing.stackCount <= transferable.CountToTransfer)
+						{
+							transferable.AdjustBy(-thing.stackCount);
+							thing.holdingOwner?.Remove(thing);
+							outpost.AddItem(thing);
+						}
+						else
+						{
+							outpost.AddItem(thing.SplitOff(transferable.CountToTransfer));
+							transferable.AdjustTo(0);
+							transferable.things.Add(thing);
+						}
+					}
 
-                Close();
-            }
+				Close();
+			}
 
-            if (Widgets.ButtonText(new Rect(0f, rect2.y, BottomButtonSize.x, BottomButtonSize.y), "CancelButton".Translate())) Close();
+			if (Widgets.ButtonText(new Rect(0f, rect2.y, BottomButtonSize.x, BottomButtonSize.y), "CancelButton".Translate())) Close();
 
-            if (Widgets.ButtonText(new Rect(rect.width / 2f - BottomButtonSize.x, rect2.y, BottomButtonSize.x, BottomButtonSize.y), "ResetButton".Translate()))
-            {
-                SoundDefOf.Tick_Low.PlayOneShotOnCamera();
-                CalculateAndRecacheTransferables();
-            }
-        }
+			if (Widgets.ButtonText(new Rect(rect.width / 2f - BottomButtonSize.x, rect2.y, BottomButtonSize.x, BottomButtonSize.y), "ResetButton".Translate()))
+			{
+				SoundDefOf.Tick_Low.PlayOneShotOnCamera();
+				CalculateAndRecacheTransferables();
+			}
+		}
 
         public override void PostOpen()
         {

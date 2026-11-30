@@ -1,6 +1,7 @@
 ﻿using System;
 using HarmonyLib;
 using RimWorld;
+using RimWorld.Planet;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
@@ -68,20 +69,20 @@ namespace VEF.Buildings
             });
         }
 
-        protected override void Tick()
-        {
-            base.Tick();
-            this.rotation = (this.rotation + 0.5f) % 360f;
-            this.distortAmount += 0.01f;
-            if (this.distortAmount >= 3f) this.distortAmount = 1.5f;
-            this.backgroundOffset += Vector2.one * 0.001f;
-            this.RecacheBackground();
-            var extension = this.def.GetModExtension<DoorTeleporterExtension>();
-            if (extension.sustainer != null)
-            {
-                PlaySustainer(extension.sustainer);
-            }
-        }
+		protected override void Tick()
+		{
+			base.Tick();
+			this.rotation = (this.rotation + 0.5f) % 360f;
+			this.distortAmount += 0.01f;
+			if (this.distortAmount >= 3f) this.distortAmount = 1.5f;
+			this.backgroundOffset += Vector2.one * 0.001f;
+			if (ShouldRecacheBackground()) RecacheBackground();
+			var extension = this.def.GetModExtension<DoorTeleporterExtension>();
+			if (extension.sustainer != null)
+			{
+				PlaySustainer(extension.sustainer);
+			}
+		}
 
         protected virtual void PlaySustainer(SoundDef soundDef)
         {
@@ -92,14 +93,31 @@ namespace VEF.Buildings
             this.sustainer?.Maintain();
         }
 
-        public void RecacheBackground()
-        {
-            if (this.backgroundMat == null) return;
-            var doorMaterials = doorTeleporterMaterials[def];
-            UnityEngine.Graphics.Blit(doorMaterials.backgroundTex, this.background1, Vector2.one, this.backgroundOffset, 0, 0);
-            UnityEngine.Graphics.Blit(this.background1, this.background2, doorMaterials.maskMat);
-            this.backgroundMat.mainTexture = this.background2;
-        }
+		private int lastBackgroundFrame = -1;
+
+		private bool ShouldRecacheBackground() =>
+			lastBackgroundFrame != Time.frameCount
+			&& Map == Find.CurrentMap
+			&& WorldRendererUtility.WorldSelected is false
+			&& Find.CameraDriver.CurrentViewRect.ExpandedBy(3).Contains(Position);
+
+		public void RecacheBackground()
+		{
+			if (this.backgroundMat == null) return;
+			var doorMaterials = doorTeleporterMaterials[def];
+			lastBackgroundFrame = Time.frameCount;
+			var active = RenderTexture.active;
+			try
+			{
+				UnityEngine.Graphics.Blit(doorMaterials.backgroundTex, background1, Vector2.one, backgroundOffset, 0, 0);
+				UnityEngine.Graphics.Blit(background1, background2, doorMaterials.maskMat);
+			}
+			finally
+			{
+				RenderTexture.active = active;
+			}
+			this.backgroundMat.mainTexture = this.background2;
+		}
 
         public override void DeSpawn(DestroyMode mode = DestroyMode.Vanish)
         {
@@ -119,37 +137,48 @@ namespace VEF.Buildings
 
         }
 
-        public virtual void Teleport(Thing thing, Map mapTarget, IntVec3 cellTarget)
-        {
-            if (thing is Pawn pawn)
-            {
-                var carriedThing = pawn.carryTracker.CarriedThing;
-                if (carriedThing != null)
-                {
-                    pawn.carryTracker.TryDropCarriedThing(pawn.Position, ThingPlaceMode.Near, out carriedThing);
-                    carriedThing.DeSpawn();
-                    GenSpawn.Spawn(carriedThing, cellTarget, mapTarget);
-                }
-                bool drafted = pawn.drafter != null && pawn.Drafted;
-                bool selected = Find.Selector.IsSelected(pawn);
-                pawn.teleporting = true;
-                pawn.ClearAllReservations(false);
-                pawn.ExitMap(false, Rot4.Invalid);
-                pawn.teleporting = false;
-                GenSpawn.Spawn(pawn, cellTarget, mapTarget);
-                if (pawn.drafter != null)
-                {
-                    pawn.drafter.Drafted = drafted;
-                }
-                if (selected) Find.Selector.Select(pawn);
-            }
-            else
-            {
-                thing.DeSpawn();
-                GenSpawn.Spawn(thing, cellTarget, mapTarget);
-            }
-            teleportEffecters.Remove(thing);
-        }
+		public virtual void Teleport(Thing thing, Map mapTarget, IntVec3 cellTarget)
+		{
+			if (thing is Pawn pawn)
+			{
+				if (pawn.Map == mapTarget)
+				{
+					pawn.Position = cellTarget;
+					if ((pawn.Faction == Faction.OfPlayer || pawn.IsPlayerControlled) && pawn.Position.Fogged(pawn.Map))
+					{
+						FloodFillerFog.FloodUnfog(pawn.Position, pawn.Map);
+					}
+					pawn.Notify_Teleported(endCurrentJob: false);
+					teleportEffecters.Remove(thing);
+					return;
+				}
+				var carriedThing = pawn.carryTracker.CarriedThing;
+				if (carriedThing is not null && pawn.carryTracker.TryDropCarriedThing(pawn.Position, ThingPlaceMode.Near, out carriedThing))
+				{
+					carriedThing.DeSpawn();
+					GenSpawn.Spawn(carriedThing, cellTarget, mapTarget);
+				}
+				bool drafted = pawn.drafter != null && pawn.Drafted;
+				bool selected = Find.Selector.IsSelected(pawn);
+				pawn.teleporting = true;
+				pawn.ClearAllReservations(false);
+				pawn.ExitMap(false, Rot4.Invalid);
+				pawn.teleporting = false;
+				GenSpawn.Spawn(pawn, cellTarget, mapTarget);
+				pawn.Notify_Teleported(endCurrentJob: false);
+				if (pawn.drafter != null)
+				{
+					pawn.drafter.Drafted = drafted;
+				}
+				if (selected && pawn.Map == Find.CurrentMap) Find.Selector.Select(pawn);
+			}
+			else
+			{
+				thing.DeSpawn();
+				GenSpawn.Spawn(thing, cellTarget, mapTarget);
+			}
+			teleportEffecters.Remove(thing);
+		}
 
         protected override void DrawAt(Vector3 drawLoc, bool flip = false)
         {

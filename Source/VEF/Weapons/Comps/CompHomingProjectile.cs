@@ -72,55 +72,56 @@ namespace VEF.Weapons
             smartLaunchDist = Vector3.Distance(originRef.Yto0(), projectile.intendedTarget.CenterVector3.Yto0());
         }
 
-        public void SmartTick()
-        {
-            var projectile = Projectile;
-            var target = projectile.intendedTarget;
-            if (target.Thing is Thing thing && (thing.Destroyed || !thing.Spawned))
-            {
-                projectile.Destroy();
-                return;
-            }
-            smartTicksAlive++;
-            var pos = projectile.ExactPosition.Yto0();
-            if (smartTicksAlive >= Props.maxTravelTicks || Vector3.Distance(originLaunchCell.Yto0(), pos) >= Props.maxTravelDistance)
-            {
-                projectile.Destroy();
-                return;
-            }
-            if (target.Thing is Thing targetThing)
-            {
-                var radius = targetThing is Pawn targetPawn ? Mathf.Clamp(targetPawn.BodySize * 0.5f, 0.55f, 1.4f) : 0.55f;
-                if (Vector3.Distance(pos, targetThing.DrawPos.Yto0()) <= radius)
-                {
-                    NonPublicFields.Projectile_destination(projectile) = target.CenterVector3;
-                    NonPublicFields.Projectile_ticksToImpact(projectile) = 1;
-                    return;
-                }
-            }
-            var toTarget = target.CenterVector3.Yto0() - pos;
-            var angleToTarget = 0f;
-            var turn = 0f;
-            if (HomingEngaged(pos) && toTarget.sqrMagnitude > 0.0001f)
-            {
-                angleToTarget = Vector3.SignedAngle(smartHeading, toTarget.normalized, Vector3.up);
-                turn = Mathf.Clamp(angleToTarget, 0f - Props.maxTurnDegreesPerTick, Props.maxTurnDegreesPerTick);
-                smartHeading = Quaternion.AngleAxis(turn, Vector3.up) * smartHeading;
-            }
-            var remaining = NonPublicFields.Projectile_ticksToImpact(projectile);
-            if (remaining <= 0)
-            {
-                return;
-            }
-            NonPublicFields.Projectile_origin(projectile) = pos + Vector3.up * projectile.def.Altitude;
-            if (remaining == 1)
-            {
-                NonPublicFields.Projectile_destination(projectile) = target.CenterVector3;
-                return;
-            }
-            var segment = smartHeading * (projectile.def.projectile.SpeedTilesPerTick * remaining);
-            NonPublicFields.Projectile_destination(projectile) = pos + Vector3.up * projectile.def.Altitude + segment;
-        }
+		public void SmartTick(int delta)
+		{
+			var projectile = Projectile;
+			var target = projectile.intendedTarget;
+			if (target.Thing is Thing thing && (thing.Destroyed || !thing.Spawned))
+			{
+				projectile.Destroy();
+				return;
+			}
+			smartTicksAlive += delta;
+			var pos = projectile.ExactPosition.Yto0();
+			if (smartTicksAlive >= Props.maxTravelTicks || Vector3.Distance(originLaunchCell.Yto0(), pos) >= Props.maxTravelDistance)
+			{
+				projectile.Destroy();
+				return;
+			}
+			if (target.Thing is Thing targetThing)
+			{
+				var radius = targetThing is Pawn targetPawn ? Mathf.Clamp(targetPawn.BodySize * 0.5f, 0.55f, 1.4f) : 0.55f;
+				if (Vector3.Distance(pos, targetThing.DrawPos.Yto0()) <= radius)
+				{
+					NonPublicFields.Projectile_destination(projectile) = target.CenterVector3;
+					NonPublicFields.Projectile_ticksToImpact(projectile) = 1;
+					return;
+				}
+			}
+			var toTarget = target.CenterVector3.Yto0() - pos;
+			var angleToTarget = 0f;
+			var turn = 0f;
+			if (HomingEngaged(pos) && toTarget.sqrMagnitude > 0.0001f)
+			{
+				var maxTurn = Props.maxTurnDegreesPerTick * delta;
+				angleToTarget = Vector3.SignedAngle(smartHeading, toTarget.normalized, Vector3.up);
+				turn = Mathf.Clamp(angleToTarget, 0f - maxTurn, maxTurn);
+				smartHeading = Quaternion.AngleAxis(turn, Vector3.up) * smartHeading;
+			}
+			var remaining = NonPublicFields.Projectile_ticksToImpact(projectile);
+			if (remaining <= 0)
+			{
+				return;
+			}
+			NonPublicFields.Projectile_origin(projectile) = pos + Vector3.up * projectile.def.Altitude;
+			if (remaining <= delta)
+			{
+				NonPublicFields.Projectile_destination(projectile) = target.CenterVector3;
+				return;
+			}
+			var segment = smartHeading * (projectile.def.projectile.SpeedTilesPerTick * remaining);
+			NonPublicFields.Projectile_destination(projectile) = pos + Vector3.up * projectile.def.Altitude + segment;
+		}
 
         public override void PostExposeData()
         {

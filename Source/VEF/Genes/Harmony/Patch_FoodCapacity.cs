@@ -14,13 +14,10 @@ namespace VEF.Genes
     [HarmonyPatch(typeof(Need_Food), "MaxLevel", MethodType.Getter)]
     public static class VanillaExpandedFramework_Patch_FoodCapacity
     {
-        [HarmonyPostfix]
-        public static void FoodCapacity_Postfix(ref float __result, ref Need_Food __instance, ref Pawn ___pawn, ref float ___curLevelInt)
-        {
-            if (PawnDataCache.GetPawnDataCache(___pawn) is CachedPawnData data)
-            {
-                __result *= data.percentChange * data.foodCapacityMult;
-            }
-        }
+		public static void Postfix(ref float __result, ref Need_Food __instance, ref Pawn ___pawn, ref float ___curLevelInt)
+		{
+			var data = ___pawn.ComputedScalingData();
+			__result *= data.percentChange * data.foodCapacityMult;
+		}
     }
 }

@@ -27,6 +27,7 @@ namespace PipeSystem
         private ProcessDef def;                                 // Process def
         public int tickLeft;                                   // Ticks left before produce
         private int currentResult = 0;                          // Currently handled result, in case one of them fails to spawn
+		private int unplacedResultCount;
         public bool pickUpReady;                               // Is it ready to pick-up
         private float progress;                                 // Progress percent
 
@@ -305,37 +306,38 @@ namespace PipeSystem
             return 1f;
         }
 
-        /// <summary>
-        /// Save things
-        /// </summary>
-        public void ExposeData()
-        {
-            Scribe_Defs.Look(ref def, "process");
+		/// <summary>
+		/// Save things
+		/// </summary>
+		public void ExposeData()
+		{
+			Scribe_Defs.Look(ref def, "process");
 
-            Scribe_Values.Look(ref id, "id");
-            Scribe_Values.Look(ref tickLeft, "tickLeft");
-            Scribe_Values.Look(ref currentResult, "currentResult");
-            Scribe_Values.Look(ref progress, "progress");
-            Scribe_Values.Look(ref spawning, "spawning");
-            Scribe_Values.Look(ref suspended, "suspended");
-            Scribe_Values.Look(ref targetCount, "targetCount");
-            Scribe_Values.Look(ref pickUpReady, "pickUpReady");
-            Scribe_Values.Look(ref processCount, "processCount");
-            Scribe_Values.Look(ref ruinedPercent, "ruinedPercent", 0f);
-            Scribe_Values.Look(ref ticksOrQualityTicks, "ticksOrQualityTicks");
-            Scribe_Values.Look(ref cachedInitialTicks, "cachedInitialTicks");
+			Scribe_Values.Look(ref id, "id");
+			Scribe_Values.Look(ref tickLeft, "tickLeft");
+			Scribe_Values.Look(ref currentResult, "currentResult");
+			Scribe_Values.Look(ref unplacedResultCount, "unplacedResultCount");
+			Scribe_Values.Look(ref progress, "progress");
+			Scribe_Values.Look(ref spawning, "spawning");
+			Scribe_Values.Look(ref suspended, "suspended");
+			Scribe_Values.Look(ref targetCount, "targetCount");
+			Scribe_Values.Look(ref pickUpReady, "pickUpReady");
+			Scribe_Values.Look(ref processCount, "processCount");
+			Scribe_Values.Look(ref ruinedPercent, "ruinedPercent", 0f);
+			Scribe_Values.Look(ref ticksOrQualityTicks, "ticksOrQualityTicks");
+			Scribe_Values.Look(ref cachedInitialTicks, "cachedInitialTicks");
 
-            Scribe_Values.Look(ref qualityToOutput, "qualityToOutput");
-            Scribe_Values.Look(ref forceQualityOut, "forceQualityOut");
-            Scribe_Values.Look(ref qualityToForce, "qualityToForce");
-            Scribe_Defs.Look(ref repeatMode, "repeatMode");
-            Scribe_Values.Look(ref outputFactoryHopperIncorrect, "outputFactoryHopperIncorrect");
-            Scribe_Values.Look(ref outputFactoryHopperTooFull, "outputFactoryHopperTooFull");
-            Scribe_Values.Look(ref interruptedByGillRot, "interruptedByGillRot");
+			Scribe_Values.Look(ref qualityToOutput, "qualityToOutput");
+			Scribe_Values.Look(ref forceQualityOut, "forceQualityOut");
+			Scribe_Values.Look(ref qualityToForce, "qualityToForce");
+			Scribe_Defs.Look(ref repeatMode, "repeatMode");
+			Scribe_Values.Look(ref outputFactoryHopperIncorrect, "outputFactoryHopperIncorrect");
+			Scribe_Values.Look(ref outputFactoryHopperTooFull, "outputFactoryHopperTooFull");
+			Scribe_Values.Look(ref interruptedByGillRot, "interruptedByGillRot");
 
-            Scribe_Collections.Look(ref ingredientsOwners, "thingOwnerList", LookMode.Deep);
+			Scribe_Collections.Look(ref ingredientsOwners, "thingOwnerList", LookMode.Deep);
 
-        }
+		}
 
         public string GetUniqueLoadID() => id;
 
@@ -886,87 +888,91 @@ namespace PipeSystem
             adjCells = GenAdj.CellsAdjacent8Way(parent).ToList();
         }
 
-        /// <summary>
-        /// Create and spawn thing, or increase existing thing stacksize, or push to net
-        /// </summary>
-        /// <param name="spawnPos">Spawning position if needed</param>
-        /// <param name="outThings">Empty if pushed to net</param>
-        /// <param name="extractor">Pawn extracint result</param>
-        public void SpawnOrPushToNet(IntVec3 spawnPos, out List<Thing> outThings, Pawn extractor = null)
-        {
-            // Thing created, in case it's not pushed to net
-            outThings = new List<Thing>();
-            for (; currentResult < def.results.Count; currentResult++)
-            {
-                var result = def.results[currentResult];
-                var resComp = resultsCompResources.Find(c => c.Props.pipeNet == result.pipeNet);
-                var success = false;
-                // If it can directly go into the net
-                if (result.pipeNet != null && resComp != null && resComp.PipeNet is PipeNet net && net.connectors.Count > 1)
-                {
-                    var count = result.GetCount(this);
-                    // Available storage, store it
-                    if (net.AvailableCapacity > count)
-                    {
-                        net.DistributeAmongStorage(count, out _);
-                        success = true;
-                    }
-                    // No storage but converters
-                    else if (net.ThingConvertersMaxOutput >= count)
-                    {
-                        net.DistributeAmongConverters(count, false);
-                        success = true;
-                    }
-                    // No storage/converter, try refuel connected things
-                    else if (net.RefillableAmount >= count)
-                    {
-                        net.DistributeAmongRefillables(count, false);
-                        success = true;
-                    }
-                }
+		/// <summary>
+		/// Create and spawn thing, or increase existing thing stacksize, or push to net
+		/// </summary>
+		/// <param name="spawnPos">Spawning position if needed</param>
+		/// <param name="outThings">Empty if pushed to net</param>
+		/// <param name="extractor">Pawn extracint result</param>
+		public void SpawnOrPushToNet(IntVec3 spawnPos, out List<Thing> outThings, Pawn extractor = null)
+		{
+			// Thing created, in case it's not pushed to net
+			outThings = new List<Thing>();
+			for (; currentResult < def.results.Count; currentResult++)
+			{
+				var result = def.results[currentResult];
+				var resComp = resultsCompResources.Find(c => c.Props.pipeNet == result.pipeNet);
+				var success = false;
+				// If it can directly go into the net
+				if (result.pipeNet != null && resComp != null && resComp.PipeNet is PipeNet net && net.connectors.Count > 1)
+				{
+					var count = unplacedResultCount > 0 ? unplacedResultCount : result.GetCount(this);
+					// Available storage, store it
+					if (net.AvailableCapacity > count)
+					{
+						net.DistributeAmongStorage(count, out _);
+						success = true;
+					}
+					// No storage but converters
+					else if (net.ThingConvertersMaxOutput >= count)
+					{
+						net.DistributeAmongConverters(count, false);
+						success = true;
+					}
+					// No storage/converter, try refuel connected things
+					else if (net.RefillableAmount >= count)
+					{
+						net.DistributeAmongRefillables(count, false);
+						success = true;
+					}
+					if (success)
+					{
+						unplacedResultCount = 0;
+					}
+				}
 
-                // If can't go into net and should/can spawn
-                // Bypass ground setting if thing can't be put in net
-                if (!success && spawning && result.GetOutput(this) is ThingDef output && (extractor != null || advancedProcessor.outputOnGround || result.pipeNet == null))
-                {
-                    var map = parent.Map;
-                    // If defined outputCellOffset
-                    if (result.outputCellOffset != IntVec3.Invalid && SpawnResultAt(result, parent.Position + (result.outputCellOffset.RotatedBy(parent.Rotation)), map, ref outThings)) { continue; }
-                    if (Def.spawnOnInteractionCell)
-                    {
-                        spawnPos = parent.InteractionCell;
-                    }
+				// If can't go into net and should/can spawn
+				// Bypass ground setting if thing can't be put in net
+				if (!success && spawning && result.GetOutput(this) is ThingDef output && (extractor != null || advancedProcessor.outputOnGround || result.pipeNet == null))
+				{
+					var map = parent.Map;
+					// If defined outputCellOffset
+					if (result.outputCellOffset != IntVec3.Invalid && SpawnResultAt(result, parent.Position + (result.outputCellOffset.RotatedBy(parent.Rotation)), map, ref outThings)) { continue; }
+					if (Def.spawnOnInteractionCell)
+					{
+						spawnPos = parent.InteractionCell;
+					}
 
-                    // Try spawning at spawnPos
-                    if (spawnPos != IntVec3.Invalid && SpawnResultAt(result, spawnPos, map, ref outThings)) { continue; }
+					// Try spawning at spawnPos
+					if (spawnPos != IntVec3.Invalid && SpawnResultAt(result, spawnPos, map, ref outThings)) { continue; }
 
-                    // If invalid or couldn't, find an adj cell, but only if maxOutputCount is not defined
-                    if (def.maxOutputCount == 0)
-                    {
-                        for (int j = 0; j < adjCells.Count; j++)
-                        {
-                            if (SpawnResultAt(result, adjCells[j], map, ref outThings))
-                            {
-                                success = true;
-                                break;
-                            }
-                        }
-                    }
-                    else { return; }
-                }
+					// If invalid or couldn't, find an adj cell, but only if maxOutputCount is not defined
+					if (def.maxOutputCount == 0)
+					{
+						for (int j = 0; j < adjCells.Count; j++)
+						{
+							if (SpawnResultAt(result, adjCells[j], map, ref outThings))
+							{
+								success = true;
+								break;
+							}
+						}
+					}
+					else { return; }
+				}
 
-                // Nothing was spawned, try again later
-                if (!success)
-                {
-                    tickLeft = 1;
-                    return;
-                }
-            }
+				// Nothing was spawned, try again later
+				if (!success)
+				{
+					tickLeft = 1;
+					return;
+				}
+			}
 
-            this.parent.Map.resourceCounter.UpdateResourceCounts();
-            ResetProcess();
-            Notify_Ended();
-        }
+			this.parent.Map.resourceCounter.UpdateResourceCounts();
+			ResetProcess();
+			Notify_Ended();
+		}
 
         /// <summary>
         /// Spawn result at cell
@@ -986,96 +992,110 @@ namespace PipeSystem
             return false;
         }
 
-        /// <summary>
-        /// Try spawn result as item on cell. 
-        /// </summary>
-        /// <param name="result">ProcessDef result</param>
-        /// <param name="cell">Spawn cell</param>
-        /// <param name="map">Map</param>
-        /// <param name="outThing">Thing spawned or null</param>
-        /// <returns>True if spawned, false if not</returns>
-        private bool TrySpawnAtCell(ProcessDef.Result result, IntVec3 cell, Map map, out Thing outThing)
-        {
-            outThing = null;
+		/// <summary>
+		/// Try spawn result as item on cell.
+		/// </summary>
+		/// <param name="result">ProcessDef result</param>
+		/// <param name="cell">Spawn cell</param>
+		/// <param name="map">Map</param>
+		/// <param name="outThing">Thing spawned or null</param>
+		/// <returns>True if spawned, false if not</returns>
+		private bool TrySpawnAtCell(ProcessDef.Result result, IntVec3 cell, Map map, out Thing outThing)
+		{
+			outThing = null;
 
-            if (!cell.Walkable(map))
-            {
-                return false;
-            }
+			if (!cell.Walkable(map))
+			{
+				return false;
+			}
 
-            var output = result.GetOutput(this);
-            int count = result.GetCount(this);
+			var output = result.GetOutput(this);
+			int count = unplacedResultCount > 0 ? unplacedResultCount : result.GetCount(this);
 
-            // Build the finished output first so stacking checks see its real quality
-            Thing newThing;
-            if (Def.useFirstIngredientAsOutputStuff)
-            {
-                newThing = ThingMaker.MakeThing(output, advancedProcessor.cachedIngredients.Last().thingDef);
-            }
-            else { newThing = ThingMaker.MakeThing(output); }
-            newThing.stackCount = count;
-            ApplyIngredientsAndQuality(newThing);
+			// Build the finished output first so stacking checks see its real quality
+			Thing newThing;
+			if (Def.useFirstIngredientAsOutputStuff)
+			{
+				newThing = ThingMaker.MakeThing(output, advancedProcessor.cachedIngredients.FirstOrDefault(c => c.thingDef.stuffProps?.CanMake(output) is true)?.thingDef);
+			}
+			else { newThing = ThingMaker.MakeThing(output); }
+			newThing.stackCount = count;
+			ApplyIngredientsAndQuality(newThing);
 
-            if (!Def.useFirstIngredientAsOutputStuff)
-            {
-                // Try find thing of the same def that the output can actually stack with
-                Thing thing = null;
-                List<Thing> thingList = cell.GetThingList(map);
-                for (int i = 0; i < thingList.Count; i++)
-                {
-                    if (thingList[i].def == output && thingList[i].CanStackWith(newThing))
-                    {
-                        thing = thingList[i];
-                        break;
-                    }
-                }
+			if (!Def.useFirstIngredientAsOutputStuff)
+			{
+				// Try find thing of the same def that the output can actually stack with
+				Thing thing = null;
+				List<Thing> thingList = cell.GetThingList(map);
+				for (int i = 0; i < thingList.Count; i++)
+				{
+					if (thingList[i].def == output && thingList[i].CanStackWith(newThing))
+					{
+						thing = thingList[i];
+						break;
+					}
+				}
 
-                if (thing != null)
-                {
-                    // If adding would go past stack limit
-                    if (!def.onlyGrabAndOutputToFactoryHoppers)
-                    {
-                        if ((thing.stackCount + count) > thing.def.stackLimit)
-                        {
-                            return false;
-                        }
+				if (thing != null)
+				{
+					// If adding would go past stack limit
+					if (!def.onlyGrabAndOutputToFactoryHoppers)
+					{
+						if ((thing.stackCount + count) > thing.def.stackLimit)
+						{
+							return false;
+						}
 
-                    }
-                    else if (def.maxOutputCount > 0 && thing.stackCount > def.maxOutputCount)
-                    {
-                        outputFactoryHopperTooFull = true;
-                        tickLeft = 1;
-                        return false;
-                    }
-                    outputFactoryHopperTooFull = false;
+					}
+					else if (def.maxOutputCount > 0 && thing.stackCount > def.maxOutputCount)
+					{
+						outputFactoryHopperTooFull = true;
+						tickLeft = 1;
+						return false;
+					}
+					outputFactoryHopperTooFull = false;
 
-                    // We found some, merging with vanilla stacking
-                    thing.TryAbsorbStack(newThing, true);
+					// We found some, merging with vanilla stacking
+					thing.TryAbsorbStack(newThing, true);
 
-                    outThing = thing;
-                    ClearIngredientsAndForcedQuality();
-                    return true;
-                }
-            }
+					if (newThing.stackCount > 0)
+					{
+						unplacedResultCount = newThing.stackCount;
+						return false;
+					}
 
-            // We didn't find any we can stack with, placing the new thing
-            Thing placedThing;
-            if (Def.onlyGrabAndOutputToFactoryHoppers)
-            {
-                if (!GenPlace.TryPlaceThing(newThing, cell, map, ThingPlaceMode.Direct, out placedThing))
-                    return false;
-            }
-            else
+					outThing = thing;
+					ClearIngredientsAndForcedQuality();
+					unplacedResultCount = 0;
+					return true;
+				}
+			}
+
+			// We didn't find any we can stack with, placing the new thing
+			Thing placedThing;
+			if (Def.onlyGrabAndOutputToFactoryHoppers)
+			{
+				if (!GenPlace.TryPlaceThing(newThing, cell, map, ThingPlaceMode.Direct, out placedThing))
+				{
+					unplacedResultCount = newThing.stackCount;
+					return false;
+				}
+			}
+			else
             {
                 if (!GenPlace.TryPlaceThing(newThing, cell, map, ThingPlaceMode.Near, out placedThing))
+                {
+                    unplacedResultCount = newThing.stackCount;
                     return false;
+                }
             }
 
-            // Near may have merged it into a nearby stack
-            outThing = placedThing ?? newThing;
-            ClearIngredientsAndForcedQuality();
-            return true;
-        }
+			// Near may have merged it into a nearby stack
+			outThing = placedThing ?? newThing;
+			ClearIngredientsAndForcedQuality();
+			unplacedResultCount = 0;
+			return true;
+		}
 
         /// <summary>
         /// Handle ingredients lists and quality
@@ -1180,41 +1200,42 @@ namespace PipeSystem
             }
         }
 
-        /// <summary>
-        /// Reset all thingAndResourceOwner
-        /// </summary>
-        /// <param name="finished">Process finished normaly?</param>
-        public void ResetProcess(bool finished = true)
-        {
-            ResetOwners(finished);  // Reset ingredients owners
-            if (finished)
-            {
-                tickLeft = ticksOrQualityTicks;
-            }
-            else
-            {
-                tickLeft = cachedInitialTicks;   // Reset ticks
-            }
+		/// <summary>
+		/// Reset all thingAndResourceOwner
+		/// </summary>
+		/// <param name="finished">Process finished normaly?</param>
+		public void ResetProcess(bool finished = true)
+		{
+			ResetOwners(finished);  // Reset ingredients owners
+			if (finished)
+			{
+				tickLeft = ticksOrQualityTicks;
+			}
+			else
+			{
+				tickLeft = cachedInitialTicks;   // Reset ticks
+			}
 
-            pickUpReady = false;    // Reset pickup status
-            ruinedPercent = 0;      // Reset ruining status
-            progress = 0;           // Reset progress
-            currentResult = 0;      // Reset currently processed result
+			pickUpReady = false;    // Reset pickup status
+			ruinedPercent = 0;      // Reset ruining status
+			progress = 0;           // Reset progress
+			currentResult = 0;      // Reset currently processed result
+			unplacedResultCount = 0;
 
 
-            // If finished normaly, increment process count, produce wastepack
-            if (finished)
-            {
-                if (repeatMode != BillRepeatModeDefOf.TargetCount) {
-                    if (targetCount - processCount == 0) targetCount++;
-                }
-                // Prevent going into negative
-                advancedProcessor.ProduceWastepack(Def.wastePackToProduce); // Create wastepack
-                processCount++;                                             // Increment process count
-            }
-            // Notify process ended to the stack
-            advancedProcessor.ProcessStack.Notify_ProcessEnded();
-        }
+			// If finished normaly, increment process count, produce wastepack
+			if (finished)
+			{
+				if (repeatMode != BillRepeatModeDefOf.TargetCount) {
+					if (targetCount - processCount == 0) targetCount++;
+				}
+				// Prevent going into negative
+				advancedProcessor.ProduceWastepack(Def.wastePackToProduce); // Create wastepack
+				processCount++;                                             // Increment process count
+			}
+			// Notify process ended to the stack
+			advancedProcessor.ProcessStack.Notify_ProcessEnded();
+		}
 
         /// <summary>
         /// Get ThingAndResourceOwner matching thingDef

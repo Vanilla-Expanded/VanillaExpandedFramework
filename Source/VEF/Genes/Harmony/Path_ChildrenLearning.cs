@@ -11,12 +11,9 @@ namespace VEF.Genes
     [HarmonyPatch(typeof(Pawn_AgeTracker), "GrowthPointsPerDayAtLearningLevel")] //"LearnRateFactor"
     public static class VanillaExpandedFramework_GrowthPointPerDayAtLearningLevel_Patch
     {
-        public static void Postfix(ref float __result, Pawn ___pawn)
-        {
-            if (PawnDataCache.GetPawnDataCache(___pawn) is CachedPawnData data)
-            {
-                __result *= data.growthPointMultiplier;
-            }
-        }
+		public static void Postfix(ref float __result, Pawn ___pawn)
+		{
+			__result *= ___pawn.ComputedScalingData().growthPointMultiplier;
+		}
     }
 }

@@ -18,14 +18,14 @@ namespace VEF.Genes
     [HarmonyPatch(typeof(Pawn_GeneTracker), "Notify_GenesChanged")]
     public static class VanillaExpandedFramework_Notify_GenesChanged_Patch
     {
-        [HarmonyPostfix]
-        public static void Postfix(GeneDef addedOrRemovedGene, Pawn_GeneTracker __instance)
-        {
-            if (__instance?.pawn != null)
-            {
-                PawnDataCache.GetPawnDataCache(__instance.pawn, forceRefresh:true);
-            }
-        }
+		[HarmonyPostfix]
+		public static void Postfix(GeneDef addedOrRemovedGene, Pawn_GeneTracker __instance)
+		{
+			if (__instance?.pawn != null)
+			{
+				__instance.pawn.ScalingData().RegenerateCache();
+			}
+		}
     }
 
     /// <summary>
@@ -38,7 +38,7 @@ namespace VEF.Genes
         {
             if (__instance != null)
             {
-                PawnDataCache.GetPawnDataCache(__instance, forceRefresh: true);
+                __instance.ScalingData().RegenerateCache();
             }
         }
     }

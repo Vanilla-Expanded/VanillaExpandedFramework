@@ -177,25 +177,33 @@ namespace VEF.Weapons
         }
     }
 
-    [HarmonyPatch(typeof(Projectile), "Tick")]
-    public static class VanillaExpandedFramework_Projectile_Tick_Patch
-    {
-        public static void Postfix(Projectile __instance)
-        {
-            if (__instance.IsHomingProjectile(out var comp))
-            {
-                if (comp.SmartMode)
-                {
-                    comp.SmartTick();
-                    return;
-                }
-                if (comp.CanChangeTrajectory())
-                {
-                    __instance.SetDestination(__instance.intendedTarget.CenterVector3);
-                }
-            }
-        }
-    }
+	[HarmonyPatch(typeof(Projectile), "Tick")]
+	public static class VanillaExpandedFramework_Projectile_Tick_Patch
+	{
+		public static void Postfix(Projectile __instance)
+		{
+			if (__instance.IsHomingProjectile(out var comp) && comp.SmartMode is false && comp.CanChangeTrajectory())
+			{
+				__instance.SetDestination(__instance.intendedTarget.CenterVector3);
+			}
+		}
+	}
+
+	[HarmonyPatch(typeof(Projectile), "TickInterval", new Type[] { typeof(int) })]
+	public static class VanillaExpandedFramework_Projectile_TickInterval_Patch
+	{
+		public static void Postfix(Projectile __instance, int delta)
+		{
+			if (__instance.Destroyed)
+			{
+				return;
+			}
+			if (__instance.IsHomingProjectile(out var comp) && comp.SmartMode)
+			{
+				comp.SmartTick(delta);
+			}
+		}
+	}
 
     [HarmonyPatch(typeof(Projectile), "Impact")]
     public static class VanillaExpandedFramework_Projectile_Impact_Patch

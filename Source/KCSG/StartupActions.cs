@@ -123,16 +123,20 @@ namespace KCSG
             }
         }
 
-        /// <summary>
-        /// Create a thing SymbolDef
-        /// </summary>
-        private static void CreateAllSymbolsForDef(ThingDef thing)
-        {
-            if (thing.IsCorpse)
-            {
-                return;
-            }
-            else if (thing.category == ThingCategory.Item || thing.IsFilth)
+		/// <summary>
+		/// Create a thing SymbolDef
+		/// </summary>
+		private static void CreateAllSymbolsForDef(ThingDef thing)
+		{
+			if (thing.IsCorpse)
+			{
+				return;
+			}
+			if (thing.category == ThingCategory.Pawn)
+			{
+				return;
+			}
+			else if (thing.category == ThingCategory.Item || thing.IsFilth)
             {
                 AddDef(CreateSymbolDef(thing));
             }
@@ -165,8 +169,8 @@ namespace KCSG
                 AddDef(CreatePlantSymbolDef(thing));
             }
 
-            AddDef(CreateSymbolDef(thing));
-           /* else if (thing.rotatable)
+			AddDef(CreateSymbolDef(thing));
+		   /* else if (thing.rotatable)
             {
                 AddDef(CreateSymbolDef(thing, Rot4.North));
                 AddDef(CreateSymbolDef(thing, Rot4.South));
@@ -177,7 +181,7 @@ namespace KCSG
             {
                 AddDef(CreateSymbolDef(thing));
             }*/
-        }
+		}
 
         /// <summary>
         /// Create a plant SymbolDef

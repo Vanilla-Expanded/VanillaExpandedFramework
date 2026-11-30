@@ -16,55 +16,49 @@ namespace VEF.AestheticScaling
     public class CachedPawnDataSlowUpdate : GameComponent
     {
         public Queue<Pawn> pawnsToRefresh = new();
-        public static uint Tick = 0;
-        public static uint Tick10 = 0;
 
         public CachedPawnDataSlowUpdate(Game game)
         {
-            PawnDataCache.Cache.Clear();
         }
 
-        public override void GameComponentTick()
-        {
-            base.GameComponentTick();
-            if (Tick == uint.MaxValue) Tick = 0;
-            Tick++;
-            Tick10 = Tick / 10;
-            if (pawnsToRefresh.Count == 0)
-            {
-                foreach (var cache in PawnDataCache.Cache.Values)
-                {
-                    if (cache?.pawn != null && !cache.pawn.Discarded)
-                        pawnsToRefresh.Enqueue(cache.pawn);
-                }
-            }
-            else if (Find.TickManager.TicksGame % 25 == 0)
-            {
-                var cachedPawn = pawnsToRefresh.Dequeue();
-                try
-                {
-                    if (cachedPawn != null && !cachedPawn.Discarded && (cachedPawn.Spawned || cachedPawn.Corpse?.Spawned == true))
-                    {
-                        PawnDataCache.GetPawnDataCache(cachedPawn, forceRefresh: true);
-                    }
-                }
-                catch (Exception ex)
-                {
-                    PawnDataCache.Cache.TryRemove(cachedPawn, out _);
-                    throw ex;
-                }
-            }
-        }
+		public override void GameComponentTick()
+		{
+			base.GameComponentTick();
+			if (pawnsToRefresh.Count == 0)
+			{
+				foreach (var map in Find.Maps)
+				{
+					foreach (var pawn in map.mapPawns.AllPawnsSpawned)
+					{
+						pawnsToRefresh.Enqueue(pawn);
+					}
+					foreach (var thing in map.listerThings.ThingsInGroup(ThingRequestGroup.Corpse))
+					{
+						if (thing is Corpse corpse && corpse.InnerPawn is not null)
+						{
+							pawnsToRefresh.Enqueue(corpse.InnerPawn);
+						}
+					}
+				}
+			}
+			else if (Find.TickManager.TicksGame % 25 == 0)
+			{
+				var cachedPawn = pawnsToRefresh.Dequeue();
+				if (cachedPawn.Discarded is false && (cachedPawn.Spawned || cachedPawn.Corpse?.Spawned is true))
+				{
+					cachedPawn.ScalingData().RegenerateCache();
+				}
+			}
+		}
     }
 
-    public class CachedPawnData : ICacheable
-    {
+	public class CachedPawnData
+	{
         public static bool cacheCanBeRecalculated = true;
-        public static CachedPawnData defaultCache = new();
 
-        public static Dictionary<Pawn, CachedPawnData> cache = new();
+		public readonly Pawn pawn;
 
-        public Pawn pawn = null;
+		public bool computed;
         public float totalSize = 1;
         public float bodySizeOffset = 0;
 
@@ -92,144 +86,138 @@ namespace VEF.AestheticScaling
         // Children "Learning" point accumulation.
         public float growthPointMultiplier = 1;
 
-        public CachedPawnData() { }
-
         public CachedPawnData(Pawn pawn)
         {
             this.pawn = pawn;
-            // This might get called from a rendering thread. Should be fine, but just in case.
-            try { isHumanlike = pawn.RaceProps?.Humanlike == true; }
-            catch { Log.Error($"[VEF] Error checking Humanlike when setting up {pawn}"); }
         }
 
-        public static CachedPawnData GetDefaultCache() => defaultCache;
+		public bool RegenerateCache()
+		{
+			if (!cacheCanBeRecalculated) return false;
+			if (Scribe.mode == LoadSaveMode.LoadingVars) return false;
 
-        public bool RegenerateCache()
-        {
-            if (!cacheCanBeRecalculated || pawn == null) return false;
-            if (Scribe.mode == LoadSaveMode.LoadingVars) return false;
+			// If the needs are null (and the pawn is not just suffering a case of "dead") skip the cache generation.
+			// It typically means the pawn isn't fully initialized yet or otherwise unsuitable.
+			// Afaik. we don't have any creatures with null needs using this system.
+			if (pawn.needs == null && !pawn.Dead) return false;
 
-            // If the needs are null (and the pawn is not just suffering a case of "dead") skip the cache generation.
-            // It typically means the pawn isn't fully initialized yet or otherwise unsuitable.
-            // Afaik. we don't have any creatures with null needs using this system.
-            if (pawn.needs == null && !pawn.Dead) return false;
+			try
+			{
+				cacheCanBeRecalculated = false;  // Prevent recursion. Just to be safe.
 
-            try
-            {
-                cacheCanBeRecalculated = false;  // Prevent recursion. Just to be safe.
+				List<Gene> genes = pawn.genes == null ? new List<Gene>() : pawn.genes.GenesListForReading;
+				List<GeneExtension> geneExts = genes.Where(x => x.Active && x.def.modExtensions != null && x.def.modExtensions
+													.Any(y => y.GetType() == typeof(GeneExtension)))
+													.Select(x => x.def.GetModExtension<GeneExtension>()).ToList();
 
-                List<Gene> genes = pawn.genes == null ? new List<Gene>() : pawn.genes.GenesListForReading;
-                List<GeneExtension> geneExts = genes.Where(x => x.Active && x.def.modExtensions != null && x.def.modExtensions
-                                                    .Any(y => y.GetType() == typeof(GeneExtension)))
-                                                    .Select(x => x.def.GetModExtension<GeneExtension>()).ToList();
+				isHumanlike = pawn.RaceProps?.Humanlike == true;  // In case of PawnMorpher or something.
+				var lifestage = pawn.ageTracker.CurLifeStage;
+				Vector2 bodyLifeStageCosmeticScale = new(1, 1);
+				var bodyLifeStageCosScaleExts = geneExts.Where(x => x.bodyScaleFactorsPerLifestages != null && x.bodyScaleFactorsPerLifestages.ContainsKey(lifestage));
+				if (bodyLifeStageCosScaleExts.Any())
+				{
+					bodyLifeStageCosmeticScale = bodyLifeStageCosScaleExts.Aggregate(bodyLifeStageCosmeticScale, (acc, x) => acc * x.bodyScaleFactorsPerLifestages[lifestage]);
+				}
 
-                isHumanlike = pawn.RaceProps?.Humanlike == true;  // In case of PawnMorpher or something.
-                var lifestage = pawn.ageTracker.CurLifeStage;
-                Vector2 bodyLifeStageCosmeticScale = new(1, 1);
-                var bodyLifeStageCosScaleExts = geneExts.Where(x => x.bodyScaleFactorsPerLifestages != null && x.bodyScaleFactorsPerLifestages.ContainsKey(lifestage));
-                if (bodyLifeStageCosScaleExts.Any())
-                {
-                    bodyLifeStageCosmeticScale = bodyLifeStageCosScaleExts.Aggregate(bodyLifeStageCosmeticScale, (acc, x) => acc * x.bodyScaleFactorsPerLifestages[lifestage]);
-                }
+				var dStage = pawn.DevelopmentalStage;
+				float sizeFromAge = pawn.ageTracker.CurLifeStage.bodySizeFactor;
+				float baseSize = pawn.RaceProps.baseBodySize;
+				float previousTotalSize = sizeFromAge * baseSize;
 
-                var dStage = pawn.DevelopmentalStage;
-                float sizeFromAge = pawn.ageTracker.CurLifeStage.bodySizeFactor;
-                float baseSize = pawn.RaceProps.baseBodySize;
-                float previousTotalSize = sizeFromAge * baseSize;
+				float sizeOffset = pawn.GetStatValue(VEFDefOf.VEF_BodySize_Offset);
 
-                float sizeOffset = pawn.GetStatValue(VEFDefOf.VEF_BodySize_Offset);
+				float cosmeticSizeOffset = pawn.GetStatValue(VEFDefOf.VEF_CosmeticBodySize_Offset);
 
-                float cosmeticSizeOffset = pawn.GetStatValue(VEFDefOf.VEF_CosmeticBodySize_Offset);
+				float offsetFromSizeByAge = geneExts.Where(x => x.sizeByAge != null).Sum(x => x.sizeByAge.GetSize(pawn?.ageTracker?.AgeBiologicalYearsFloat));
+				sizeOffset += offsetFromSizeByAge;
 
-                float offsetFromSizeByAge = geneExts.Where(x => x.sizeByAge != null).Sum(x => x.sizeByAge.GetSize(pawn?.ageTracker?.AgeBiologicalYearsFloat));
-                sizeOffset += offsetFromSizeByAge;
+				cosmeticSizeOffset += sizeOffset;
 
-                cosmeticSizeOffset += sizeOffset;
+				float sizeMultiplier = pawn.GetStatValue(VEFDefOf.VEF_BodySize_Multiplier);
+				float cosmeticMultiplier = pawn.GetStatValue(VEFDefOf.VEF_CosmeticBodySize_Multiplier);
+				float totalCosmeticMultiplier = sizeMultiplier + cosmeticMultiplier - 1;
 
-                float sizeMultiplier = pawn.GetStatValue(VEFDefOf.VEF_BodySize_Multiplier);
-                float cosmeticMultiplier = pawn.GetStatValue(VEFDefOf.VEF_CosmeticBodySize_Multiplier);
-                float totalCosmeticMultiplier = sizeMultiplier + cosmeticMultiplier - 1;
+				// Calculate the offset.
+				float bodySizeOffset = ((baseSize + sizeOffset) * sizeMultiplier * sizeFromAge) - previousTotalSize;
 
-                // Calculate the offset.
-                float bodySizeOffset = ((baseSize + sizeOffset) * sizeMultiplier * sizeFromAge) - previousTotalSize;
+				float bodySizeCosmeticOffset = ((baseSize + cosmeticSizeOffset) * totalCosmeticMultiplier * sizeFromAge) - previousTotalSize;
 
-                float bodySizeCosmeticOffset = ((baseSize + cosmeticSizeOffset) * totalCosmeticMultiplier * sizeFromAge) - previousTotalSize;
+				// Get total size
+				float totalSize = bodySizeOffset + previousTotalSize;
+				//float totalCosmeticSize = bodySizeCosmeticOffset + previousTotalSize;
 
-                // Get total size
-                float totalSize = bodySizeOffset + previousTotalSize;
-                //float totalCosmeticSize = bodySizeCosmeticOffset + previousTotalSize;
+				// Clamp total size based on developmental stage. These are based around the notion of functional scale, not cosmetic scale,
+				// but it feels like reasonable to clamp there anyway.
 
-                // Clamp total size based on developmental stage. These are based around the notion of functional scale, not cosmetic scale, 
-                // but it feels like reasonable to clamp there anyway.
+				// Prevent babies from being too large for cribs, or too smol in general.
+				if (dStage < DevelopmentalStage.Child)
+				{
+					totalSize = Mathf.Clamp(totalSize, 0.05f, 0.24f);
+				}
+				else if (totalSize < 0.10) totalSize = 0.10f;
 
-                // Prevent babies from being too large for cribs, or too smol in general.
-                if (dStage < DevelopmentalStage.Child)
-                {
-                    totalSize = Mathf.Clamp(totalSize, 0.05f, 0.24f);
-                }
-                else if (totalSize < 0.10) totalSize = 0.10f;
+				//////////////////////////////////
+				// Clamp Offset to avoid extremes
+				if (totalSize < 0.05f && dStage < DevelopmentalStage.Child)
+				{
+					bodySizeOffset = -(previousTotalSize - 0.05f);
+				}
+				// Don't permit babies too large to fit in cribs (0.25)
+				else if (totalSize > 0.24f && dStage < DevelopmentalStage.Child && pawn.RaceProps.Humanlike)
+				{
+					bodySizeOffset = -(previousTotalSize - 0.24f);
+				}
+				else if (totalSize < 0.10f && dStage == DevelopmentalStage.Child)
+				{
+					bodySizeOffset = -(previousTotalSize - 0.10f);
+				}
+				// If adult basically limit size to 0.10
+				else if (totalSize < 0.10f && dStage > DevelopmentalStage.Child && pawn.RaceProps.Humanlike)
+				{
+					bodySizeOffset = -(previousTotalSize - 0.10f);
+				}
 
-                ////////////////////////////////// 
-                // Clamp Offset to avoid extremes
-                if (totalSize < 0.05f && dStage < DevelopmentalStage.Child)
-                {
-                    bodySizeOffset = -(previousTotalSize - 0.05f);
-                }
-                // Don't permit babies too large to fit in cribs (0.25)
-                else if (totalSize > 0.24f && dStage < DevelopmentalStage.Child && pawn.RaceProps.Humanlike)
-                {
-                    bodySizeOffset = -(previousTotalSize - 0.24f);
-                }
-                else if (totalSize < 0.10f && dStage == DevelopmentalStage.Child)
-                {
-                    bodySizeOffset = -(previousTotalSize - 0.10f);
-                }
-                // If adult basically limit size to 0.10
-                else if (totalSize < 0.10f && dStage > DevelopmentalStage.Child && pawn.RaceProps.Humanlike)
-                {
-                    bodySizeOffset = -(previousTotalSize - 0.10f);
-                }
+				(float percentChange, float quadraticChange, float cubicChange) = GetPercentChange(bodySizeOffset, pawn);
+				(float percentChangeCosmetic, float _, float _) = GetPercentChange(bodySizeCosmeticOffset, pawn);
 
-                (float percentChange, float quadraticChange, float cubicChange) = GetPercentChange(bodySizeOffset, pawn);
-                (float percentChangeCosmetic, float _, float _) = GetPercentChange(bodySizeCosmeticOffset, pawn);
+				if (!pawn.RaceProps.Humanlike)
+				{
+					// Because of how we scale animals in the ELSE-statement the scaling of animals/Mechs gets run twice.
+					// Checking their node explicitly risks missing cases where someone uses another node.
+					percentChangeCosmetic = Mathf.Sqrt(percentChangeCosmetic);
+				}
 
-                if (!pawn.RaceProps.Humanlike)
-                {
-                    // Because of how we scale animals in the ELSE-statement the scaling of animals/Mechs gets run twice.
-                    // Checking their node explicitly risks missing cases where someone uses another node.
-                    percentChangeCosmetic = Mathf.Sqrt(percentChangeCosmetic);
-                }
+				float headScaleStat = pawn.GetStatValue(VEFDefOf.VEF_HeadSize_Cosmetic);
 
-                float headScaleStat = pawn.GetStatValue(VEFDefOf.VEF_HeadSize_Cosmetic);
+				var renderOffsetVal = pawn.GetStatValue(VEFDefOf.VEF_PawnRenderPosOffset);
 
-                var renderOffsetVal = pawn.GetStatValue(VEFDefOf.VEF_PawnRenderPosOffset);
+				// Set Values
+				this.totalSize = totalSize;
+				this.percentChange = percentChange;
+				this.quadraticChange = quadraticChange;
+				this.cubicChange = cubicChange;
+				this.bodySizeOffset = bodySizeOffset;
+				bodyRenderSize = GetBodyRenderSize(percentChangeCosmetic);
+				headRenderSize = GetHeadRenderSize(bodyRenderSize) * headScaleStat;
+				vCosmeticScale = new Vector3(bodyRenderSize * bodyLifeStageCosmeticScale.x, 1, bodyRenderSize * bodyLifeStageCosmeticScale.y);
+				renderPosOffset = GetYPositionOffset(bodyRenderSize, renderOffsetVal);
+				renderCacheOff = geneExts.Any(x => x.renderCacheOff);
 
-                // Set Values
-                this.totalSize = totalSize;
-                this.percentChange = percentChange;
-                this.quadraticChange = quadraticChange;
-                this.cubicChange = cubicChange;
-                this.bodySizeOffset = bodySizeOffset;
-                bodyRenderSize = GetBodyRenderSize(percentChangeCosmetic);
-                headRenderSize = GetHeadRenderSize(bodyRenderSize) * headScaleStat;
-                vCosmeticScale = new Vector3(bodyRenderSize * bodyLifeStageCosmeticScale.x, 1, bodyRenderSize * bodyLifeStageCosmeticScale.y);
-                renderPosOffset = GetYPositionOffset(bodyRenderSize, renderOffsetVal);
-                renderCacheOff = geneExts.Any(x => x.renderCacheOff);
+				healthMultiplier = CalculateHealthMultiplier(percentChange, pawn);
 
-                healthMultiplier = CalculateHealthMultiplier(percentChange, pawn);
+				// Other cached data
+				foodCapacityMult = pawn.GetStatValue(VEFDefOf.VEF_FoodCapacityMultiplier);
+				growthPointMultiplier = pawn.GetStatValue(VEFDefOf.VEF_GrowthPointMultiplier);
 
-                // Other cached data
-                foodCapacityMult = pawn.GetStatValue(VEFDefOf.VEF_FoodCapacityMultiplier);
-                growthPointMultiplier = pawn.GetStatValue(VEFDefOf.VEF_GrowthPointMultiplier);
-
-                CalculateHeadOffset();
-            }
-            finally
-            {
-                cacheCanBeRecalculated = true;
-            }
-            return true;
-        }
+				CalculateHeadOffset();
+				computed = true;
+			}
+			finally
+			{
+				cacheCanBeRecalculated = true;
+			}
+			return true;
+		}
         private void CalculateHeadOffset()
         {
             var headPos = Mathf.Lerp(bodyRenderSize, headRenderSize, 0.8f);
@@ -367,5 +355,5 @@ namespace VEF.AestheticScaling
             float changeInRaceScale = newScale / raceHealth;
             return percentChange * changeInRaceScale * pawn.GetStatValue(InternalDefOf.VRE_HealthFromGenesScale);
         }
-    }
+	}
 }

@@ -14,18 +14,15 @@ namespace VEF.Genes
     [HarmonyPatch(typeof(PawnRenderer), "BaseHeadOffsetAt")]
     public static class VanillaExpandedFramework_PawnRenderer_BaseHeadOffsetAt
     {
-        public static void Postfix(PawnRenderer __instance, ref Vector3 __result)
-        {
-            Pawn pawn = GetPawnFromRef(__instance);
-            if (pawn != null)
-            {
-
-                if (PawnDataCache.GetCacheUltraSpeed(pawn, canRefresh:false) is CachedPawnData data)
-                {
-                    __result = new Vector3(__result.x * data.headPositionMultiplier, __result.y, __result.z * data.headPositionMultiplier);
-                }
-            }
-        }
+		public static void Postfix(PawnRenderer __instance, ref Vector3 __result)
+		{
+			Pawn pawn = GetPawnFromRef(__instance);
+			if (pawn != null)
+			{
+				var headPositionMultiplier = pawn.ScalingData().headPositionMultiplier;
+				__result = new Vector3(__result.x * headPositionMultiplier, __result.y, __result.z * headPositionMultiplier);
+			}
+		}
         public static AccessTools.FieldRef<PawnRenderer, Pawn> pawnFieldRef = null;
         private static Pawn GetPawnFromRef(PawnRenderer __instance)
         {

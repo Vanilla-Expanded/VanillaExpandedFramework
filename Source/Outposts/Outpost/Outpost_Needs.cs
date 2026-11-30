@@ -33,37 +33,37 @@ public partial class Outpost
         }
     }
 
-    public virtual void SatisfyNeedsInterval(Pawn pawn, int delta)
-    {
-        if (pawn is null || pawn.Spawned || pawn.Dead) return;
-        if (GenLocalDate.HourInteger(Tile) >= 23 || GenLocalDate.HourInteger(Tile) <= 5) pawn.needs?.rest?.TickResting(0.75f * delta);
+	public virtual void SatisfyNeedsInterval(Pawn pawn, int delta)
+	{
+		if (pawn is null || pawn.Spawned || pawn.Dead) return;
+		if (GenLocalDate.HourInteger(Tile) >= 23 || GenLocalDate.HourInteger(Tile) <= 5) pawn.needs?.rest?.TickResting(0.75f * delta);
 
-        pawn.ageTracker?.AgeTickInterval(delta); //Making pawns age
-        //Seperated out Health
-        OutpostHealthTickInterval(pawn, delta);
+		pawn.ageTracker?.AgeTickInterval(delta); //Making pawns age
+		//Seperated out Health
+		OutpostHealthTickInterval(pawn, delta);
 
-        if (!pawn.IsHashIntervalTick(300, delta)) return;
-        var food = pawn.needs?.food;
-        if (food is not null && food.CurLevelPercentage <= pawn.RaceProps.FoodLevelPercentageWantEat &&
-            ProvidedFood is { IsNutritionGivingIngestible: true } &&
-            ProvidedFood.ingestible.HumanEdible)
-        {
-            var thing = ThingMaker.MakeThing(ProvidedFood);
-            if (thing.IngestibleNow && pawn.RaceProps.CanEverEat(thing)) food.CurLevel += thing.Ingested(pawn, food.NutritionWanted);
-        }
+		if (!pawn.IsHashIntervalTick(300, delta)) return;
+		var food = pawn.needs?.food;
+		if (food is not null && food.CurLevelPercentage <= pawn.RaceProps.FoodLevelPercentageWantEat &&
+			ProvidedFood is { IsNutritionGivingIngestible: true } &&
+			ProvidedFood.ingestible.HumanEdible)
+		{
+			var thing = ThingMaker.MakeThing(ProvidedFood);
+			if (thing.IngestibleNow && pawn.RaceProps.CanEverEat(thing)) food.CurLevel += thing.Ingested(pawn, food.NutritionWanted);
+		}
 
-        if (pawn.needs != null)
-        {
-            foreach (var need in pawn.needs.needs)
-            {
-                if (need is Need_Chemical or Need_Chemical_Any)
-                {
-                    need.CurLevel = need.MaxLevel;
-                }
-            }
-        }
+		if (pawn.needs != null)
+		{
+			foreach (var need in pawn.needs.AllNeeds)
+			{
+				if (need is Need_Chemical or Need_Chemical_Any)
+				{
+					need.CurLevel = need.MaxLevel;
+				}
+			}
+		}
 
-    }
+	}
 
     public virtual void OutpostHealthTick(Pawn pawn)
     {

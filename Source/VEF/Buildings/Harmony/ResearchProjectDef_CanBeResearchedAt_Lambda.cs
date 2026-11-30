@@ -72,12 +72,12 @@ public static class VanillaExpandedFramework_ResearchProjectDef_CanBeResearchedA
         return matcher.Instructions();
     }
 
-    private static bool AreFacilitiesEquivalent(ThingDef actualFacility, ThingDef requiredFacility)
-    {
-        if (actualFacility == requiredFacility)
-            return true;
+	internal static bool AreFacilitiesEquivalent(ThingDef actualFacility, ThingDef requiredFacility)
+	{
+		if (actualFacility == requiredFacility)
+			return true;
 
-        var extension = requiredFacility.GetModExtension<ResearchBuildingExtension>();
-        return extension != null && !extension.equivalentFacilities.NullOrEmpty() && extension.equivalentFacilities.Contains(actualFacility);
-    }
+		var extension = requiredFacility.GetModExtension<ResearchBuildingExtension>();
+		return extension != null && !extension.equivalentFacilities.NullOrEmpty() && extension.equivalentFacilities.Contains(actualFacility);
+	}
 }

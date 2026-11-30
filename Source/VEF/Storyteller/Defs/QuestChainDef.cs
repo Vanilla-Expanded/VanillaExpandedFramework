@@ -14,25 +14,19 @@ namespace VEF.Storyteller
         private QuestChainWorker cachedWorker;
         public List<PawnKindDef> uniqueCharacters;
 
-        public override void PostLoad()
-        {
-            base.PostLoad();
-            LongEventHandler.ExecuteWhenFinished(delegate
-            {
-                if (!iconPath.NullOrEmpty())
-                {
-                    icon = ContentFinder<Texture2D>.Get(iconPath);
-                }
-            });
+		public override void PostLoad()
+		{
+			base.PostLoad();
+			LongEventHandler.ExecuteWhenFinished(() => icon = ContentFinder<Texture2D>.Get(iconPath.NullOrEmpty() ? "UI/QuestChainIcon" : iconPath));
 
-            if (workerClass == null)
-            {
-                workerClass = typeof(QuestChainWorker);
-            }
+			if (workerClass == null)
+			{
+				workerClass = typeof(QuestChainWorker);
+			}
 
-            cachedWorker = (QuestChainWorker)Activator.CreateInstance(workerClass);
-            cachedWorker.def = this;
-        }
+			cachedWorker = (QuestChainWorker)Activator.CreateInstance(workerClass);
+			cachedWorker.def = this;
+		}
 
         public QuestChainWorker Worker => cachedWorker;
 

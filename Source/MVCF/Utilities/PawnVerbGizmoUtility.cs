@@ -88,35 +88,48 @@ public static class PawnVerbGizmoUtility
         yield return gizmo;
     }
 
-    public static Gizmo GetMainAttackGizmoForPawn(this Pawn pawn)
-    {
-        var verbs = pawn.Manager().ManagedVerbs;
-        var gizmo = new Command_Action
-        {
-            defaultDesc = "Attack",
-            hotKey = KeyBindingDefOf.Misc1,
-            icon = TexCommand.SquadAttack,
-            action = () =>
-            {
-                Find.Targeter.BeginTargeting(TargetingParameters.ForAttackAny(), target =>
-                {
-                    var manager = pawn.Manager();
-                    manager.CurrentVerb = null;
-                    var verb = pawn.BestVerbForTarget(target, verbs.Where(v => v.Enabled && !v.Verb.IsMeleeAttack));
-                    verb.OrderForceTarget(target);
-                }, pawn, null, TexCommand.Attack);
-            }
-        };
+	public static Gizmo GetMainAttackGizmoForPawn(this Pawn pawn)
+	{
+		var gizmo = new Command_Action
+		{
+			defaultDesc = "Attack",
+			hotKey = KeyBindingDefOf.Misc1,
+			icon = TexCommand.SquadAttack,
+			action = () => Find.Targeter.BeginTargeting(TargetingParameters.ForAttackAny(), target =>
+				{
+					foreach (var item in Find.Selector.SelectedObjects.Where(x => x is Pawn p && p.IsPlayerControlled && p.Drafted).Cast<Pawn>())
+					{
+						var manager = item.Manager();
+						manager.CurrentVerb = null;
+						var verb = item.BestVerbForTarget(target, manager.ManagedVerbs.Where(v => v.Enabled && v.Verb.IsMeleeAttack is false));
+						if (verb is not null)
+						{
+							verb.OrderForceTarget(target);
+							continue;
+						}
 
-        if (pawn.Faction != Faction.OfPlayer)
-            gizmo.Disable("CannotOrderNonControlled".Translate());
-        if (pawn.WorkTagIsDisabled(WorkTags.Violent))
-            gizmo.Disable("IsIncapableOfViolence".Translate((NamedArgument)pawn.LabelShort, (NamedArgument)pawn));
-        else if (!pawn.Drafted)
-            gizmo.Disable("IsNotDrafted".Translate((NamedArgument)pawn.LabelShort, (NamedArgument)pawn));
+						var attackAction = RimWorld.FloatMenuUtility.GetAttackAction(item, target, out var failStr);
+						if (attackAction is not null)
+						{
+							attackAction();
+						}
+						else if (!failStr.NullOrEmpty())
+						{
+							Messages.Message(failStr, target.Thing, MessageTypeDefOf.RejectInput, historical: false);
+						}
+					}
+				}, pawn, null, TexCommand.Attack)
+		};
 
-        return gizmo;
-    }
+		if (pawn.Faction != Faction.OfPlayer)
+			gizmo.Disable("CannotOrderNonControlled".Translate());
+		if (pawn.WorkTagIsDisabled(WorkTags.Violent))
+			gizmo.Disable("IsIncapableOfViolence".Translate((NamedArgument)pawn.LabelShort, (NamedArgument)pawn));
+		else if (!pawn.Drafted)
+			gizmo.Disable("IsNotDrafted".Translate((NamedArgument)pawn.LabelShort, (NamedArgument)pawn));
+
+		return gizmo;
+	}
 
     private static string VerbLabel(Verb verb, AdditionalVerbProps props = null) =>
         FirstNonEmptyString(props?.visualLabel, verb.verbProps.label,

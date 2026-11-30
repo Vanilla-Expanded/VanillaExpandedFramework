@@ -12,33 +12,32 @@ namespace VEF.AestheticScaling
         public struct PGPRRCache // Special little cache to save us from running GetPosture().
         {
             public Pawn pawn;
-            public CachedPawnData cache;
             public bool doOffset;
+			public bool postureKnown;
         }
         [ThreadStatic]
         static PGPRRCache threadStaticCache;
 
         public static bool skipOffset = false;
-        [HarmonyPostfix]
-        public static void Postfix(ref Vector3 __result, Pawn ___pawn)
-        {
-            if (___pawn == null || skipOffset) return;
+		[HarmonyPostfix]
+		public static void Postfix(ref Vector3 __result, Pawn ___pawn)
+		{
+			if (___pawn == null || skipOffset) return;
 
-            if (threadStaticCache.pawn != ___pawn)
-            {
-                threadStaticCache.cache = ___pawn.GetCachePrePatched();
-                threadStaticCache.pawn = ___pawn;
-                threadStaticCache.doOffset = ___pawn.GetPosture() == PawnPosture.Standing;
-            }
-
-            if (threadStaticCache.cache != null)
-            {
-                if (threadStaticCache.doOffset)
-                {
-                    __result.z += threadStaticCache.cache.renderPosOffset;
-                }
-            }
-        }
+			if (threadStaticCache.pawn != ___pawn)
+			{
+				threadStaticCache.pawn = ___pawn;
+				threadStaticCache.postureKnown = false;
+			}
+			var offset = ___pawn.ScalingData().renderPosOffset;
+			if (offset == 0) return;
+			if (threadStaticCache.postureKnown is false)
+			{
+				threadStaticCache.doOffset = ___pawn.GetPosture() == PawnPosture.Standing;
+				threadStaticCache.postureKnown = true;
+			}
+			if (threadStaticCache.doOffset) __result.z += offset;
+		}
     }
 
   

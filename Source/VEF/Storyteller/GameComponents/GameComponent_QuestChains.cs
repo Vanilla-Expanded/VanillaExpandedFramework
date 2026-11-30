@@ -67,20 +67,25 @@ namespace VEF.Storyteller
             }
         }
 
-        public override void ExposeData()
-        {
-            base.ExposeData();
-            Scribe_Collections.Look(ref quests, "finishedQuests", LookMode.Deep);
-            Scribe_Collections.Look(ref futureQuests, "futureQuests", LookMode.Deep);
-            Scribe_Collections.Look(ref questChainStates, "questChainStates", LookMode.Def, LookMode.Deep);
-            if (Scribe.mode == LoadSaveMode.PostLoadInit)
-            {
-                quests ??= new List<QuestInfo>();
-                futureQuests ??= new List<FutureQuestInfo>();
-                questChainStates ??= new Dictionary<QuestChainDef, QuestChainState>();
-            }
-            Instance = this;
-        }
+		public override void ExposeData()
+		{
+			base.ExposeData();
+			Scribe_Collections.Look(ref quests, "finishedQuests", LookMode.Deep);
+			Scribe_Collections.Look(ref futureQuests, "futureQuests", LookMode.Deep);
+			Scribe_Collections.Look(ref questChainStates, "questChainStates", LookMode.Def, LookMode.Deep);
+			if (Scribe.mode == LoadSaveMode.PostLoadInit)
+			{
+				quests ??= new List<QuestInfo>();
+				futureQuests ??= new List<FutureQuestInfo>();
+				questChainStates ??= new Dictionary<QuestChainDef, QuestChainState>();
+				var removed = futureQuests.RemoveAll(x => x.questDef is null);
+				if (removed > 0)
+				{
+					Log.Warning($"[VEF] Removed {removed} future quests with null questDef, perhaps a mod with quest lines was removed.");
+				}
+			}
+			Instance = this;
+		}
 
         public QuestChainState GetStateFor(QuestChainDef def)
         {
