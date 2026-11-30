@@ -11,6 +11,30 @@ namespace VEF.AnimalBehaviours
 
         private Pawn Pawn => parent.pawn;
 
+        public override bool AICanTargetNow(LocalTargetInfo target)
+        {
+            if (Pawn?.Map == null)
+                return false;
+
+            foreach (IntVec3 cell in GenRadial.RadialCellsAround(Pawn.Position, Props.explosionRadius, true))
+            {
+                List<Thing> thingList = cell.GetThingList(Pawn.Map);
+
+                for (int i = 0; i < thingList.Count; i++)
+                {
+                    if (thingList[i] is Pawn otherPawn &&
+                        otherPawn != Pawn &&
+                        otherPawn.HostileTo(Pawn))
+                    {
+                        return true;
+                    }
+                }
+            }
+
+            return false;
+        }
+
+
         public override void Apply(LocalTargetInfo target, LocalTargetInfo dest)
         {
             int num = Props.damageAmount;
