@@ -6,18 +6,18 @@ namespace VEF.AestheticScaling
 	public static class PawnScaling
 	{
 		[InjectedField(Initializer = nameof(Create))]
-		public static extern ref CachedPawnData ScalingData(this Pawn pawn);
+		public static extern ref CachedPawnData ScalingDataField(this Pawn pawn);
 
 		private static CachedPawnData Create(Pawn pawn) => new(pawn);
 
-		public static CachedPawnData ComputedScalingData(this Pawn pawn)
+		public static ref CachedPawnData ScalingData(this Pawn pawn)
 		{
-			var data = pawn.ScalingData();
-			if (data.computed is false)
+			ref var data = ref pawn.ScalingDataField();
+			if (data.computed is false && UnityData.IsInMainThread)
 			{
 				data.RegenerateCache();
 			}
-			return data;
+			return ref data;
 		}
 	}
 }

@@ -1,4 +1,4 @@
-﻿using HarmonyLib;
+using HarmonyLib;
 using RimWorld;
 using System;
 using System.Collections.Generic;
@@ -16,7 +16,7 @@ namespace VEF.Genes
     {
 		public static void Postfix(ref float __result, ref Need_Food __instance, ref Pawn ___pawn, ref float ___curLevelInt)
 		{
-			var data = ___pawn.ComputedScalingData();
+			var data = ___pawn.ScalingData();
 			__result *= data.percentChange * data.foodCapacityMult;
 		}
     }

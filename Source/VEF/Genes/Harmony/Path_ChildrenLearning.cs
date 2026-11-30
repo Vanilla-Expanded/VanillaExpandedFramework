@@ -1,4 +1,4 @@
-﻿using HarmonyLib;
+using HarmonyLib;
 using Verse;
 using VEF;
 using VEF.AestheticScaling;
@@ -13,7 +13,7 @@ namespace VEF.Genes
     {
 		public static void Postfix(ref float __result, Pawn ___pawn)
 		{
-			__result *= ___pawn.ComputedScalingData().growthPointMultiplier;
+			__result *= ___pawn.ScalingData().growthPointMultiplier;
 		}
     }
 }

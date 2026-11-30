@@ -17,9 +17,28 @@ namespace VEF.AestheticScaling
     {
         public Queue<Pawn> pawnsToRefresh = new();
 
+		internal static readonly HashSet<Pawn> dirtySpawned = [];
+		private static readonly List<Pawn> dirtyBuffer = [];
+
         public CachedPawnDataSlowUpdate(Game game)
         {
+			dirtySpawned.Clear();
         }
+
+		public override void GameComponentUpdate()
+		{
+			if (dirtySpawned.Count == 0) return;
+			dirtyBuffer.AddRange(dirtySpawned);
+			dirtySpawned.Clear();
+			foreach (var pawn in dirtyBuffer)
+			{
+				if (pawn.Discarded is false)
+				{
+					pawn.ScalingData();
+				}
+			}
+			dirtyBuffer.Clear();
+		}
 
 		public override void GameComponentTick()
 		{
@@ -46,7 +65,7 @@ namespace VEF.AestheticScaling
 				var cachedPawn = pawnsToRefresh.Dequeue();
 				if (cachedPawn.Discarded is false && (cachedPawn.Spawned || cachedPawn.Corpse?.Spawned is true))
 				{
-					cachedPawn.ScalingData().RegenerateCache();
+					cachedPawn.ScalingDataField().RegenerateCache();
 				}
 			}
 		}
@@ -90,6 +109,16 @@ namespace VEF.AestheticScaling
         {
             this.pawn = pawn;
         }
+
+		public void MarkDirty()
+		{
+			if (pawn is null) return;
+			computed = false;
+			if (pawn.Spawned || pawn.Corpse?.Spawned is true)
+			{
+				CachedPawnDataSlowUpdate.dirtySpawned.Add(pawn);
+			}
+		}
 
 		public bool RegenerateCache()
 		{
@@ -211,6 +240,12 @@ namespace VEF.AestheticScaling
 
 				CalculateHeadOffset();
 				computed = true;
+			}
+			catch (Exception ex)
+			{
+				computed = true;
+				Log.ErrorOnce($"[VEF] Error computing scaling data for {pawn}: {ex}", pawn.thingIDNumber ^ 0x5CA1E);
+				return false;
 			}
 			finally
 			{

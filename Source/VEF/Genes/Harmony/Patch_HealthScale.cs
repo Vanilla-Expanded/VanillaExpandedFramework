@@ -1,4 +1,4 @@
-﻿using HarmonyLib;
+using HarmonyLib;
 using RimWorld;
 using System;
 using System.Collections.Generic;
@@ -20,7 +20,7 @@ namespace VEF.Genes
     {
 		public static void Postfix(ref float __result, Pawn __instance)
 		{
-			__result *= __instance.ComputedScalingData().healthMultiplier;
+			__result *= __instance.ScalingData().healthMultiplier;
 		}
     }
 }
