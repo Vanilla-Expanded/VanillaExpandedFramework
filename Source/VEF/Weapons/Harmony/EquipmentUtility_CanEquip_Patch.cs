@@ -55,6 +55,10 @@ namespace VEF.Weapons
                     {
                         return true;
                     }
+                    if (ap.def.HasModExtension<CanUseHeavyWeapons>())
+                    {
+                        return true;
+                    }
                     if (ap.def.apparel?.bodyPartGroups?.Contains(BodyPartGroupDefOf.Torso) ?? false)
                     {
                         if (ap.def.tradeTags != null)
