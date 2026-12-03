@@ -12,6 +12,7 @@ namespace VEF.AnimalBehaviours
         public int burstShotCount = 1;
         public int ticksBetweenBurstShots = 1;
         public bool preventFriendlyFire;
+        public bool soundEveryShot = true;
 
         public CompProperties_AbilityLaunchProjectile_Multiple()
         {

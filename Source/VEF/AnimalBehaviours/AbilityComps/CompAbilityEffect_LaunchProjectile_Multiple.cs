@@ -88,7 +88,7 @@ namespace VEF.AnimalBehaviours
             }
             
             VerbProperties verbProps = parent.verb.verbProps;
-            if (verbProps.soundCast != null)
+            if (verbProps.soundCast != null && (remainingShots == Props.burstShotCount - 1 || Props.soundEveryShot))
             {
                 verbProps.soundCast.PlayOneShot(new TargetInfo(pawn.Position, pawn.MapHeld));
             }
