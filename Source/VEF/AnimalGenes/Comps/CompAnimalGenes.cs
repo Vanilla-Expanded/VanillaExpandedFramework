@@ -100,6 +100,7 @@ namespace VEF.AnimalGenes
             Scribe_Collections.Look(ref genes, "animalGenes", LookMode.Def);
             Scribe_Values.Look(ref isAlpha, "isAlpha", false);
             Scribe_Values.Look(ref soloTicks, "soloTicks", 0);
+            Scribe_Values.Look(ref active, "compIsActive", true);
             Scribe_Values.Look(ref autoslaughterActive, "autoslaughterActive", false);
             if (Scribe.mode == LoadSaveMode.PostLoadInit)
             {
