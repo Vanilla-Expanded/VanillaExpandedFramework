@@ -63,15 +63,18 @@ namespace VEF.AnimalGenes
             {
                 useFather = false;
             }
-
-            HashSet<AnimalGeneFamilyTagDef> childFamilies = comp.genes.Select(x => x.familyTag).ToHashSet();
-            if (useFather && father?.TryGetComp<CompAnimalGenes>() is null)
+            CompAnimalGenes compFather=null;
+            HashSet <AnimalGeneFamilyTagDef> childFamilies = comp.genes.Select(x => x.familyTag).ToHashSet();
+            if (useFather)
             {
-                comp.genes = compMother.genes.ToList();
-                return;
+                if (father?.TryGetComp<CompAnimalGenes>() is null)
+                {
+                    comp.genes = compMother.genes.ToList();
+                    return;
+                }
+                compFather = father.AnimalGenes;
             }
-            CompAnimalGenes compFather = father.AnimalGenes;
-            if (useFather && compFather is null) { return; }
+      
 
             List<AnimalGeneDef> motherGenes = compMother.genes;
             List<AnimalGeneDef> fatherGenes = useFather ? compFather.genes : gameteGenesComp.genes;
