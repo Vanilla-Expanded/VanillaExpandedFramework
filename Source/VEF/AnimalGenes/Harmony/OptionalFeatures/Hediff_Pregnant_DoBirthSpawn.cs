@@ -98,8 +98,11 @@ namespace VEF.AnimalGenes
             {
                 pullFactor = Math.Min(Math.Abs(avgStability) / WorldComponent_AnimalGenes.maxStabilityPenalty, 1);
             }
-
-            comp.genes.Clear();
+            foreach (AnimalGeneDef gene in comp.genes)
+            {
+                AnimalGeneUtility.RemoveGene(comp,gene);
+            }
+            
 
             foreach (AnimalGeneFamilyTagDef familyTag in geneFamilies)
             {
