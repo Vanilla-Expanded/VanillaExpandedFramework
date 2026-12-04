@@ -32,7 +32,7 @@ namespace VEF.AnimalBehaviours
             if ((pawn.Map != null) && AnimalBehaviours_Settings.flagHovering)
             {
 
-                if (StaticCollectionsClass.floating_animals.Contains(pawn))
+                if (pawn.floatingAnimal)
                 {
                     TerrainDef terrainDef = pawn.Map.terrainGrid.TerrainAt(c);
                     float num;
@@ -63,7 +63,7 @@ namespace VEF.AnimalBehaviours
                     }
                     __result = num;
                 }
-                if (StaticCollectionsClass.waterstriding_pawns.Contains(pawn))
+                if (pawn.waterStridingAnimal)
                 {
                     TerrainDef terrainDef = pawn.Map.terrainGrid.TerrainAt(c);
                     if (terrainDef.IsWater) {

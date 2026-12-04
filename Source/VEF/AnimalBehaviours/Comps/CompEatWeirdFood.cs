@@ -1,8 +1,4 @@
-﻿using RimWorld;
-using System;
-using System.Collections.Generic;
-using System.Diagnostics;
-using Verse;
+﻿using Verse;
 
 namespace VEF.AnimalBehaviours
 {
@@ -29,19 +25,17 @@ namespace VEF.AnimalBehaviours
 
         public override void PostSpawnSetup(bool respawningAfterLoad)
         {
-
-            StaticCollectionsClass.AddWeirdEaterAnimalToList(this.parent);
-
+            StaticCollectionsClass.AddWeirdEaterAnimalToList(parent as Pawn);
         }
 
         public override void PostDeSpawn(Map map, DestroyMode mode = DestroyMode.Vanish)
         {
-            StaticCollectionsClass.RemoveWeirdEaterAnimalFromList(this.parent);
+            StaticCollectionsClass.RemoveWeirdEaterAnimalFromList(parent as Pawn);
         }
 
         public override void PostDestroy(DestroyMode mode, Map previousMap)
         {
-            StaticCollectionsClass.RemoveWeirdEaterAnimalFromList(this.parent);
+            StaticCollectionsClass.RemoveWeirdEaterAnimalFromList(parent as Pawn);
         }
     }
 }

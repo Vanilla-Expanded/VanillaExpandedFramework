@@ -46,20 +46,20 @@ namespace VEF.AnimalBehaviours
         public override void PostSpawnSetup(bool respawningAfterLoad)
         {
 
-            StaticCollectionsClass.AddAbilityUsingAnimalToList(this.parent);
+            StaticCollectionsClass.AddAbilityUsingAnimalToList(parent as Pawn);
            
 
         }
 
         public override void PostDeSpawn(Map map, DestroyMode mode = DestroyMode.Vanish)
         {
-            StaticCollectionsClass.RemoveAbilityUsingFromList(this.parent);
+            StaticCollectionsClass.RemoveAbilityUsingFromList(parent as Pawn);
            
         }
 
         public override void PostDestroy(DestroyMode mode, Map previousMap)
         {
-            StaticCollectionsClass.RemoveAbilityUsingFromList(this.parent);
+            StaticCollectionsClass.RemoveAbilityUsingFromList(parent as Pawn);
            
         }
     }

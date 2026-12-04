@@ -20,7 +20,7 @@ namespace VEF.AnimalBehaviours
 
             foreach (Ability ability in pawn.abilities.AllAbilitiesForReading)
             {
-                if (ability.verb == null)
+                if (ability.verb == null || !ability.def.aiCanUse || !ability.verb.verbProps.requireLineOfSight)
                 {
                     continue;
                 }

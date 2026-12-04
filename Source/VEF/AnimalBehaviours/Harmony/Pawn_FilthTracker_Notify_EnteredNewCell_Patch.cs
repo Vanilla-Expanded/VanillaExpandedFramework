@@ -1,13 +1,6 @@
 ﻿using HarmonyLib;
 using RimWorld;
-using System.Reflection;
 using Verse;
-using System.Reflection.Emit;
-using System.Collections.Generic;
-using UnityEngine;
-using System.Linq;
-using System;
-using Verse.AI;
 
 namespace VEF.AnimalBehaviours
 {
@@ -19,17 +12,12 @@ namespace VEF.AnimalBehaviours
         [HarmonyPrefix]
         public static bool DontDealWithFilth(Pawn ___pawn)
 
-        {
-
-            
-
-            if (StaticCollectionsClass.nofilth_animals.Contains(___pawn))
+        {    
+            if (___pawn.noFilthAnimal)
             {
-
                 return false;
             }
             else return true;
-
 
         }
     }

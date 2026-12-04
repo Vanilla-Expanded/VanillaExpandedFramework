@@ -14,6 +14,64 @@ namespace VEF.AnimalBehaviours
                 get => throw new System.InvalidOperationException("not injected");
                 set => throw new System.InvalidOperationException("not injected");
             }
+
+            [InjectedField]
+            public bool floatingAnimal
+            {
+                get => throw new System.InvalidOperationException("not injected");
+                set => throw new System.InvalidOperationException("not injected");
+            }
+
+            [InjectedField]
+            public bool waterStridingAnimal
+            {
+                get => throw new System.InvalidOperationException("not injected");
+                set => throw new System.InvalidOperationException("not injected");
+            }
+
+            [InjectedField]
+            public bool weaponWieldingAnimal
+            {
+                get => throw new System.InvalidOperationException("not injected");
+                set => throw new System.InvalidOperationException("not injected");
+            }
+
+            [InjectedField]
+            public bool notFleeingAnimal
+            {
+                get => throw new System.InvalidOperationException("not injected");
+                set => throw new System.InvalidOperationException("not injected");
+            }
+
+            [InjectedField]
+            public bool abilityUsingAnimal
+            {
+                get => throw new System.InvalidOperationException("not injected");
+                set => throw new System.InvalidOperationException("not injected");
+            }
+
+            [InjectedField]
+            public bool noFilthAnimal
+            {
+                get => throw new System.InvalidOperationException("not injected");
+                set => throw new System.InvalidOperationException("not injected");
+            }
+
+            [InjectedField]
+            public bool noDiseaseAnimal
+            {
+                get => throw new System.InvalidOperationException("not injected");
+                set => throw new System.InvalidOperationException("not injected");
+            }
+
+            [InjectedField]
+            public bool weirdEaterAnimal
+            {
+                get => throw new System.InvalidOperationException("not injected");
+                set => throw new System.InvalidOperationException("not injected");
+            }
         }
+
+       
     }
 }

@@ -17,19 +17,17 @@ namespace VEF.AnimalBehaviours
 
         public override void PostSpawnSetup(bool respawningAfterLoad)
         {
-
-            StaticCollectionsClass.AddNoDiseasesAnimalToList(this.parent);
-
+            StaticCollectionsClass.AddNoDiseasesAnimalToList(parent as Pawn);
         }
 
         public override void PostDeSpawn(Map map, DestroyMode mode = DestroyMode.Vanish)
         {
-            StaticCollectionsClass.RemoveNoDiseasesAnimalFromList(this.parent);
+            StaticCollectionsClass.RemoveNoDiseasesAnimalFromList(parent as Pawn);
         }
 
         public override void PostDestroy(DestroyMode mode, Map previousMap)
         {
-            StaticCollectionsClass.RemoveNoDiseasesAnimalFromList(this.parent);
+            StaticCollectionsClass.RemoveNoDiseasesAnimalFromList(parent as Pawn);
         }
 
 

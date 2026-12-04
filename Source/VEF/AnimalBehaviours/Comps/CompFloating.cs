@@ -18,17 +18,20 @@ namespace VEF.AnimalBehaviours
 
         public override void PostSpawnSetup(bool respawningAfterLoad)
         {
-            StaticCollectionsClass.AddFloatingAnimalToList(this.parent);
+           
+            StaticCollectionsClass.AddFloatingAnimalToList(parent as Pawn);
         }
 
         public override void PostDeSpawn(Map map, DestroyMode mode = DestroyMode.Vanish)
         {
-            StaticCollectionsClass.RemoveFloatingAnimalFromList(this.parent);
+          
+            StaticCollectionsClass.RemoveFloatingAnimalFromList(parent as Pawn);
         }
 
         public override void PostDestroy(DestroyMode mode, Map previousMap)
         {
-            StaticCollectionsClass.RemoveFloatingAnimalFromList(this.parent);
+           
+            StaticCollectionsClass.RemoveFloatingAnimalFromList(parent as Pawn);
         }
 
         public override void CompTickInterval(int delta)
@@ -37,10 +40,11 @@ namespace VEF.AnimalBehaviours
 
             if (Props.inSpace && parent.IsHashIntervalTick(250, delta))
             {
+              
                 if (parent.Position != IntVec3.Invalid && parent.Map?.BiomeAt(parent.Position)?.inVacuum == true)
                 {
-                    StaticCollectionsClass.AddFloatingAnimalToList(this.parent);
-                } else StaticCollectionsClass.RemoveFloatingAnimalFromList(this.parent);
+                    StaticCollectionsClass.AddFloatingAnimalToList(parent as Pawn);
+                } else StaticCollectionsClass.RemoveFloatingAnimalFromList(parent as Pawn);
 
             }
         }

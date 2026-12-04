@@ -21,7 +21,7 @@ namespace VEF.AnimalBehaviours
 
         {
 
-            bool flagDoesCReatureNotFlee = StaticCollectionsClass.nofleeing_animals.Contains(__instance.pawn);
+            bool flagDoesCReatureNotFlee = __instance.pawn.notFleeingAnimal;
 
             if (flagDoesCReatureNotFlee)
             {
@@ -41,15 +41,10 @@ namespace VEF.AnimalBehaviours
     {
         [HarmonyPostfix]
         public static void DontFlee(Pawn pawn, ref bool __result)
-
         {
-            if (pawn != null && StaticCollectionsClass.nofleeing_animals.Contains(pawn) && pawn.CurJob != null) { __result = true; }
-
-
+            if (pawn?.notFleeingAnimal==true && pawn.CurJob != null) { __result = true; }
 
         }
     }
-
-
 
 }

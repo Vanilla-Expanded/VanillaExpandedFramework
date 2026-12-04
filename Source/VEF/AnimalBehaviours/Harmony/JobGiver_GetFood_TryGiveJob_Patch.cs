@@ -1,13 +1,6 @@
 ﻿using HarmonyLib;
 using RimWorld;
-using System.Reflection;
 using Verse;
-using System.Reflection.Emit;
-using System.Collections.Generic;
-using UnityEngine;
-using System.Linq;
-using System;
-using Verse.AI;
 
 namespace VEF.AnimalBehaviours
 {
@@ -19,10 +12,9 @@ namespace VEF.AnimalBehaviours
     {
         [HarmonyPrefix]
         public static bool StopEatingThings(Pawn pawn)
-
         {
           
-            bool flagIsCreatureWeirdEater = StaticCollectionsClass.weirdEaters_animals.Contains(pawn);
+            bool flagIsCreatureWeirdEater = pawn.weirdEaterAnimal;
 
             if (flagIsCreatureWeirdEater)
             {

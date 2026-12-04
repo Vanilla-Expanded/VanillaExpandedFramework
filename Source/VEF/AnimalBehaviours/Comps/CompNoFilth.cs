@@ -6,7 +6,6 @@ namespace VEF.AnimalBehaviours
     class CompNoFilth : ThingComp
     {
 
-
         public CompProperties_NoFilth Props
         {
             get
@@ -17,19 +16,17 @@ namespace VEF.AnimalBehaviours
 
         public override void PostSpawnSetup(bool respawningAfterLoad)
         {
-
-            StaticCollectionsClass.AddNoFilthAnimalToList(this.parent);
-
+            StaticCollectionsClass.AddNoFilthAnimalToList(parent as Pawn);
         }
 
         public override void PostDeSpawn(Map map, DestroyMode mode = DestroyMode.Vanish)
         {
-            StaticCollectionsClass.RemoveNoFilthAnimalFromList(this.parent);
+            StaticCollectionsClass.RemoveNoFilthAnimalFromList(parent as Pawn);
         }
 
         public override void PostDestroy(DestroyMode mode, Map previousMap)
         {
-            StaticCollectionsClass.RemoveNoFilthAnimalFromList(this.parent);
+            StaticCollectionsClass.RemoveNoFilthAnimalFromList(parent as Pawn);
         }
 
 

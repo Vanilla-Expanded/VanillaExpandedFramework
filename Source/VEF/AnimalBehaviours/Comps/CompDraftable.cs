@@ -24,11 +24,11 @@ namespace VEF.AnimalBehaviours
                     StaticCollectionsClass.RemoveDraftableAnimalFromList(pawn);
                     if (Props.makeNonFleeingToo)
                     {
-                        StaticCollectionsClass.RemoveNotFleeingAnimalFromList(this.parent);
+                        StaticCollectionsClass.RemoveNotFleeingAnimalFromList(pawn);
                     }
                     if (Props.canHandleWeapons)
                     {
-                        StaticCollectionsClass.RemoveCanEquipWeaponsAnimalFromList(this.parent);
+                        StaticCollectionsClass.RemoveCanEquipWeaponsAnimalFromList(pawn);
                     }
                 }
                 else
@@ -40,11 +40,11 @@ namespace VEF.AnimalBehaviours
                     StaticCollectionsClass.AddDraftableAnimalToList(pawn);
                     if (Props.makeNonFleeingToo)
                     {
-                        StaticCollectionsClass.AddNotFleeingAnimalToList(this.parent);
+                        StaticCollectionsClass.AddNotFleeingAnimalToList(pawn);
                     }
                     if (Props.canHandleWeapons)
                     {
-                        StaticCollectionsClass.AddCanEquipWeaponsAnimalToList(this.parent);
+                        StaticCollectionsClass.AddCanEquipWeaponsAnimalToList(pawn);
                     }
                 }
             }
@@ -60,11 +60,11 @@ namespace VEF.AnimalBehaviours
                 StaticCollectionsClass.AddDraftableAnimalToList(pawn);
                 if (Props.makeNonFleeingToo)
                 {
-                    StaticCollectionsClass.AddNotFleeingAnimalToList(this.parent);
+                    StaticCollectionsClass.AddNotFleeingAnimalToList(pawn);
                 }
                 if (Props.canHandleWeapons)
                 {
-                    StaticCollectionsClass.AddCanEquipWeaponsAnimalToList(this.parent);
+                    StaticCollectionsClass.AddCanEquipWeaponsAnimalToList(pawn);
                 }
             }
             
@@ -77,11 +77,11 @@ namespace VEF.AnimalBehaviours
             StaticCollectionsClass.RemoveDraftableAnimalFromList(pawn);
             if (Props.makeNonFleeingToo)
             {
-                StaticCollectionsClass.RemoveNotFleeingAnimalFromList(this.parent);
+                StaticCollectionsClass.RemoveNotFleeingAnimalFromList(pawn);
             }
             if (Props.canHandleWeapons)
             {
-                StaticCollectionsClass.RemoveCanEquipWeaponsAnimalFromList(this.parent);
+                StaticCollectionsClass.RemoveCanEquipWeaponsAnimalFromList(pawn);
             }
         }
 
@@ -91,11 +91,11 @@ namespace VEF.AnimalBehaviours
             StaticCollectionsClass.RemoveDraftableAnimalFromList(pawn);
             if (Props.makeNonFleeingToo)
             {
-                StaticCollectionsClass.RemoveNotFleeingAnimalFromList(this.parent);
+                StaticCollectionsClass.RemoveNotFleeingAnimalFromList(pawn);
             }
             if (Props.canHandleWeapons)
             {
-                StaticCollectionsClass.RemoveCanEquipWeaponsAnimalFromList(this.parent);
+                StaticCollectionsClass.RemoveCanEquipWeaponsAnimalFromList(pawn);
             }
         }
 

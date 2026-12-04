@@ -1,19 +1,10 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using UnityEngine;
+﻿using System.Collections.Generic;
 using Verse;
 using RimWorld;
-using System.Reflection;
-using System.Reflection.Emit;
 using HarmonyLib;
 
 namespace VEF.AnimalBehaviours
 {
-
-
-
 
     [HarmonyPatch(typeof(IncidentWorker_Disease))]
     [HarmonyPatch("PotentialVictims")]
@@ -27,22 +18,15 @@ namespace VEF.AnimalBehaviours
 
             foreach (Pawn pawn in values)
             {
-                if (!StaticCollectionsClass.nodisease_animals.Contains(pawn))
+                if (!pawn.noDiseaseAnimal)
                 {
                     resultingList.Add(pawn);
                 }
             }
-            return resultingList;
-
+            return resultingList;           
            
-            
-
         }
 
     }
-
-
-
-
 
 }

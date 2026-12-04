@@ -19,7 +19,7 @@ namespace VEF.AnimalBehaviours
         [HarmonyPostfix]
         public static void NoWeaponEquipping(FloatMenuContext context, ref bool __result)
         {
-            if (context.FirstSelectedPawn.draftableAnimal && !StaticCollectionsClass.canEquipWeapon_animals.Contains(context.FirstSelectedPawn))
+            if (context.FirstSelectedPawn.draftableAnimal && !context.FirstSelectedPawn.weaponWieldingAnimal)
             {
                 __result = false;
             }

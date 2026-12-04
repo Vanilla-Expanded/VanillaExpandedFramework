@@ -17,31 +17,7 @@ namespace VEF.AnimalBehaviours
 
         // A list of animals that will only spawn on maps with rivers
         public static List<ThingDef> riverAnimals = new List<ThingDef>();
-    
-        // A list of animals that can equip weapons. Tied to CompDraftable
-        public static HashSet<Thing> canEquipWeapon_animals = new HashSet<Thing>();
-
-        // A list of hovering animals for CompProperties_Floating
-        public static HashSet<Thing> floating_animals = new HashSet<Thing>();
-
-        // A list of waterstriding pawns (no terrain costs, but only in water)
-        public static HashSet<Thing> waterstriding_pawns = new HashSet<Thing>();
-
-        // A list of animals that don't flee for combat for CompProperties_DoesntFlee
-        public static HashSet<Thing> nofleeing_animals = new HashSet<Thing>();
-
-        // A list of animals that can use abilities
-        public static HashSet<Thing> abilityUsing_animals = new HashSet<Thing>();
-
-        // A list of animals that don't produce filth for CompProperties_NoFilth
-        public static HashSet<Thing> nofilth_animals = new HashSet<Thing>();
-
-        // A list of animals unaffected by the animal disease incident
-        public static HashSet<Thing> nodisease_animals = new HashSet<Thing>();
-
-        // A list of animals that eat weird things to cache them for CompProperties_EatWeirdFood and its Harmony patch
-        public static HashSet<Thing> weirdEaters_animals = new HashSet<Thing>();
-
+   
         // A list of animals that don't have taming decay
         public static HashSet<ThingDef> notamingdecay_animals = new HashSet<ThingDef>();
 
@@ -52,16 +28,12 @@ namespace VEF.AnimalBehaviours
         [NoCacheClearing]
         public static HashSet<PawnKindDef> questDisabledAnimals = new HashSet<PawnKindDef>();
 
-
-
         // An integer with the current number of animal control hubs built
-        public static int numberOfAnimalControlHubsBuilt = 0;
-
-       
+        public static int numberOfAnimalControlHubsBuilt = 0;   
 
         public static bool IsAbilityUserAnimal(this Pawn pawn)
         {
-            return abilityUsing_animals.Contains(pawn)&&pawn.Faction?.IsPlayer==true && pawn.MentalState is null;
+            return pawn.abilityUsingAnimal && pawn.Faction?.IsPlayer==true && pawn.MentalState is null;
         }
 
         public static bool IsLastStandAnimal(this Pawn pawn)
@@ -85,34 +57,22 @@ namespace VEF.AnimalBehaviours
         }
         public static void AddDraftableAnimalToList(Pawn pawn)
         {
-            pawn.draftableAnimal = true;
-           
+            pawn?.draftableAnimal = true;          
         }
 
         public static void RemoveDraftableAnimalFromList(Pawn pawn)
         {
-
-            pawn.draftableAnimal = false;
-           
-
+            pawn?.draftableAnimal = false;          
         }
 
-        public static void AddCanEquipWeaponsAnimalToList(Thing thing)
+        public static void AddCanEquipWeaponsAnimalToList(Pawn pawn)
         {
-
-            if (!canEquipWeapon_animals.Contains(thing))
-            {
-                canEquipWeapon_animals.Add(thing);
-            }
+            pawn?.weaponWieldingAnimal = true;
         }
 
-        public static void RemoveCanEquipWeaponsAnimalFromList(Thing thing)
+        public static void RemoveCanEquipWeaponsAnimalFromList(Pawn pawn)
         {
-            if (canEquipWeapon_animals.Contains(thing))
-            {
-                canEquipWeapon_animals.Remove(thing);
-            }
-
+            pawn?.weaponWieldingAnimal = false;
         }
 
         public static void AddLastStandAnimalToList(Thing thing, float rate)
@@ -134,76 +94,44 @@ namespace VEF.AnimalBehaviours
 
         }
 
-        public static void AddAbilityUsingAnimalToList(Thing thing)
+        public static void AddAbilityUsingAnimalToList(Pawn pawn)
         {
-
-            if (!abilityUsing_animals.Contains(thing))
-            {
-                abilityUsing_animals.Add(thing);
-            }
+            pawn?.abilityUsingAnimal = true;
         }
 
-        public static void RemoveAbilityUsingFromList(Thing thing)
+        public static void RemoveAbilityUsingFromList(Pawn pawn)
         {
-            if (abilityUsing_animals.Contains(thing))
-            {
-                abilityUsing_animals.Remove(thing);
-            }
-
+            pawn?.abilityUsingAnimal = false;
         }
 
-        public static void AddNoDiseasesAnimalToList(Thing thing)
+        public static void AddNoDiseasesAnimalToList(Pawn pawn)
         {
-
-            if (!nodisease_animals.Contains(thing))
-            {
-                nodisease_animals.Add(thing);
-            }
+            pawn?.noDiseaseAnimal = true;
         }
 
-        public static void RemoveNoDiseasesAnimalFromList(Thing thing)
+        public static void RemoveNoDiseasesAnimalFromList(Pawn pawn)
         {
-            if (nodisease_animals.Contains(thing))
-            {
-                nodisease_animals.Remove(thing);
-            }
-
+            pawn?.noDiseaseAnimal = false;
         }
 
-        public static void AddFloatingAnimalToList(Thing thing)
+        public static void AddFloatingAnimalToList(Pawn pawn)
         {
-
-            if (!floating_animals.Contains(thing))
-            {
-                floating_animals.Add(thing);
-            }
+            pawn?.floatingAnimal = true;           
         }
 
-        public static void RemoveFloatingAnimalFromList(Thing thing)
+        public static void RemoveFloatingAnimalFromList(Pawn pawn)
         {
-            if (floating_animals.Contains(thing))
-            {
-                floating_animals.Remove(thing);
-            }
-
+            pawn?.floatingAnimal = false;
         }
 
-        public static void AddWaterstridingPawnToList(Thing thing)
+        public static void AddWaterstridingPawnToList(Pawn pawn)
         {
-
-            if (!waterstriding_pawns.Contains(thing))
-            {
-                waterstriding_pawns.Add(thing);
-            }
+            pawn?.waterStridingAnimal = true;           
         }
 
-        public static void RemoveWaterstridingPawnFromList(Thing thing)
+        public static void RemoveWaterstridingPawnFromList(Pawn pawn)
         {
-            if (waterstriding_pawns.Contains(thing))
-            {
-                waterstriding_pawns.Remove(thing);
-            }
-
+            pawn?.waterStridingAnimal = false;
         }
 
         public static void AddNoTamingDecayAnimalToList(ThingDef thing)
@@ -229,61 +157,35 @@ namespace VEF.AnimalBehaviours
             return notamingdecay_animals.Contains(pawn);
         }
 
-        public static void AddNoFilthAnimalToList(Thing thing)
+        public static void AddNoFilthAnimalToList(Pawn pawn)
         {
-
-            if (!nofilth_animals.Contains(thing))
-            {
-                nofilth_animals.Add(thing);
-            }
+            pawn?.noFilthAnimal = true;
         }
 
-        public static void RemoveNoFilthAnimalFromList(Thing thing)
+        public static void RemoveNoFilthAnimalFromList(Pawn pawn)
         {
-            if (nofilth_animals.Contains(thing))
-            {
-                nofilth_animals.Remove(thing);
-            }
-
+            pawn?.noFilthAnimal = false;
         }
 
-        public static void AddNotFleeingAnimalToList(Thing thing)
+        public static void AddNotFleeingAnimalToList(Pawn pawn)
         {
-
-            if (!nofleeing_animals.Contains(thing))
-            {
-                nofleeing_animals.Add(thing);
-            }
+            pawn?.notFleeingAnimal = true;
         }
 
-        public static void RemoveNotFleeingAnimalFromList(Thing thing)
+        public static void RemoveNotFleeingAnimalFromList(Pawn pawn)
         {
-            if (nofleeing_animals.Contains(thing))
-            {
-                nofleeing_animals.Remove(thing);
-            }
-
+            pawn?.notFleeingAnimal = false;
         }
 
-        public static void AddWeirdEaterAnimalToList(Thing thing)
+        public static void AddWeirdEaterAnimalToList(Pawn pawn)
         {
-
-            if (!weirdEaters_animals.Contains(thing))
-            {
-                weirdEaters_animals.Add(thing);
-            }
+            pawn?.weirdEaterAnimal = true;
         }
 
-        public static void RemoveWeirdEaterAnimalFromList(Thing thing)
+        public static void RemoveWeirdEaterAnimalFromList(Pawn pawn)
         {
-            if (weirdEaters_animals.Contains(thing))
-            {
-                weirdEaters_animals.Remove(thing);
-            }
-
+            pawn?.weirdEaterAnimal = false;
         }
-
-
 
         public static void AddControlHubBuilt()
         {
