@@ -18,9 +18,9 @@ namespace VEF.AnimalBehaviours
     public static class VanillaExpandedFramework_Pawn_IsColonistPlayerControlled_Patch
     {
         [HarmonyPostfix]
-        static void AddAnimalAsColonist(Pawn __instance, ref bool __result)
+        public static void AddAnimalAsColonist(Pawn __instance, ref bool __result)
         {
-            bool flagIsCreatureDraftable = StaticCollectionsClass.draftable_animals.Contains(__instance);
+            bool flagIsCreatureDraftable = __instance.draftableAnimal;
           
             if (flagIsCreatureDraftable)
             {

@@ -22,11 +22,11 @@ namespace VEF.AnimalBehaviours
     public static class VanillaExpandedFramework_PawnComponentsUtility_AddAndRemoveDynamicComponents_Patch
     {
         [HarmonyPostfix]
-        static void AddDraftability(Pawn pawn)
+        public static void AddDraftability(Pawn pawn)
         {
             //These two flags detect if the creature is part of the colony and if it has the custom class
             bool flagIsCreatureMine = pawn.Faction != null && pawn.Faction.IsPlayer;
-            bool flagIsCreatureDraftable = StaticCollectionsClass.draftable_animals.Contains(pawn);
+            bool flagIsCreatureDraftable = pawn.draftableAnimal;
 
 
             if (flagIsCreatureMine && flagIsCreatureDraftable)

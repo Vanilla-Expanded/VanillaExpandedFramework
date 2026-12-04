@@ -19,7 +19,7 @@ namespace VEF.AnimalBehaviours
         public static void MakePawnControllable(Pawn __instance, ref bool __result)
         {
             bool flagIsCreatureMine = __instance.Faction != null && __instance.Faction?.IsPlayer==true;
-            bool flagIsCreatureDraftable = StaticCollectionsClass.draftable_animals.Contains(__instance);
+            bool flagIsCreatureDraftable = __instance.draftableAnimal;
 
             if (flagIsCreatureDraftable && flagIsCreatureMine)
             {

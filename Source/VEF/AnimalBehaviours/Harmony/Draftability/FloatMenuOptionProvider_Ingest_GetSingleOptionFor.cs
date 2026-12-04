@@ -17,10 +17,10 @@ namespace VEF.AnimalBehaviours
     public static class VanillaExpandedFramework_FloatMenuOptionProvider_Ingest_GetSingleOptionFor_Patch
     {
         [HarmonyPostfix]
-        static void RemoveErrorForNonForbiddables(FloatMenuContext context, Thing clickedThing, ref FloatMenuOption __result)
+        public static void RemoveErrorForNonForbiddables(FloatMenuContext context, Thing clickedThing, ref FloatMenuOption __result)
         {
 
-            if (StaticCollectionsClass.draftable_animals.Contains(context.FirstSelectedPawn))
+            if (context.FirstSelectedPawn.draftableAnimal)
             {
 
                 CompForbiddable comp = clickedThing.TryGetComp<CompForbiddable>();

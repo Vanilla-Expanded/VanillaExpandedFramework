@@ -17,9 +17,9 @@ namespace VEF.AnimalBehaviours
     public static class VanillaExpandedFramework_ITab_Pawn_Gear_IsVisible_Patch
     {
         [HarmonyPostfix]
-        static void RemoveTab(Pawn p, ref bool __result)
+        public static void RemoveTab(Pawn p, ref bool __result)
         {
-            if (StaticCollectionsClass.draftable_animals.Contains(p))
+            if (p.draftableAnimal)
             {
                 __result = false;
             }

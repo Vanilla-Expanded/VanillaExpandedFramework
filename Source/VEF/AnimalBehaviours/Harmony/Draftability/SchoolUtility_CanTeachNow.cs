@@ -25,7 +25,7 @@ namespace VEF.AnimalBehaviours
         public static bool RemoveTeaching(Pawn teacher)
 
         {
-            if (StaticCollectionsClass.draftable_animals.Contains(teacher))
+            if (teacher.draftableAnimal)
             {
                 return false;
 

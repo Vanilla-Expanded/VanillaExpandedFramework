@@ -17,9 +17,9 @@ namespace VEF.AnimalBehaviours
     public static class VanillaExpandedFramework_FloatMenuOptionProvider_WorkGivers_GetWorkGiverOption_Patch
     {
         [HarmonyPostfix]
-        static void NoWorkBesidesAttacks(Pawn pawn, ref FloatMenuOption __result)
+        public static void NoWorkBesidesAttacks(Pawn pawn, ref FloatMenuOption __result)
         {
-            if (StaticCollectionsClass.draftable_animals.Contains(pawn))
+            if (pawn.draftableAnimal)
             {
                 __result = null;
             }

@@ -17,10 +17,7 @@ namespace VEF.AnimalBehaviours
 
         // A list of animals that will only spawn on maps with rivers
         public static List<ThingDef> riverAnimals = new List<ThingDef>();
-
-        // A list of draft-capable animals
-        public static HashSet<Thing> draftable_animals = new HashSet<Thing>();
-
+    
         // A list of animals that can equip weapons. Tied to CompDraftable
         public static HashSet<Thing> canEquipWeapon_animals = new HashSet<Thing>();
 
@@ -60,10 +57,7 @@ namespace VEF.AnimalBehaviours
         // An integer with the current number of animal control hubs built
         public static int numberOfAnimalControlHubsBuilt = 0;
 
-        public static bool IsDraftableAnimal(this Pawn pawn)
-        {
-            return draftable_animals.Contains(pawn);
-        }
+       
 
         public static bool IsAbilityUserAnimal(this Pawn pawn)
         {
@@ -87,23 +81,19 @@ namespace VEF.AnimalBehaviours
 
         public static bool IsDraftableControllableAnimal(this Pawn pawn)
         {
-            return pawn.IsDraftableAnimal() && pawn.Faction != null && pawn.Faction.IsPlayer && pawn.MentalState is null;
+            return pawn.draftableAnimal && pawn.Faction != null && pawn.Faction.IsPlayer && pawn.MentalState is null;
         }
-        public static void AddDraftableAnimalToList(Thing thing)
+        public static void AddDraftableAnimalToList(Pawn pawn)
         {
-
-            if (!draftable_animals.Contains(thing))
-            {
-                draftable_animals.Add(thing);
-            }
+            pawn.draftableAnimal = true;
+           
         }
 
-        public static void RemoveDraftableAnimalFromList(Thing thing)
+        public static void RemoveDraftableAnimalFromList(Pawn pawn)
         {
-            if (draftable_animals.Contains(thing))
-            {
-                draftable_animals.Remove(thing);
-            }
+
+            pawn.draftableAnimal = false;
+           
 
         }
 

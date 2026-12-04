@@ -17,10 +17,9 @@ namespace VEF.AnimalBehaviours
     public static class VanillaExpandedFramework_Pawn_WorkTypeIsDisabled_Patch
     {
         [HarmonyPostfix]
-        static void RemoveTendFromAnimals(WorkTypeDef w, Pawn __instance, ref bool __result)
+        public static void RemoveTendFromAnimals(WorkTypeDef w, Pawn __instance, ref bool __result)
         {
-            if (w == WorkTypeDefOf.Doctor && StaticCollectionsClass.draftable_animals.Contains(__instance) 
-                && __instance.RaceProps.IsMechanoid is false)
+            if (w == WorkTypeDefOf.Doctor && __instance.draftableAnimal && __instance.RaceProps.IsMechanoid is false)
             {
                 __result = true;
             }

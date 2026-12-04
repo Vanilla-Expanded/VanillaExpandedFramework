@@ -17,9 +17,9 @@ namespace VEF.AnimalBehaviours
     public static class VanillaExpandedFramework_FloatMenuOptionProvider_Equip_AppliesInt_Patch
     {
         [HarmonyPostfix]
-        static void NoWeaponEquipping(FloatMenuContext context, ref bool __result)
+        public static void NoWeaponEquipping(FloatMenuContext context, ref bool __result)
         {
-            if (StaticCollectionsClass.draftable_animals.Contains(context.FirstSelectedPawn) && !StaticCollectionsClass.canEquipWeapon_animals.Contains(context.FirstSelectedPawn))
+            if (context.FirstSelectedPawn.draftableAnimal && !StaticCollectionsClass.canEquipWeapon_animals.Contains(context.FirstSelectedPawn))
             {
                 __result = false;
             }
