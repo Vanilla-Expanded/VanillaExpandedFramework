@@ -58,7 +58,7 @@ namespace VEF.AnimalGenes
 
             bool useFather = true;
             Hediff_Pregnant hediff_Pregnant = (Hediff_Pregnant)mother.health.hediffSet.GetFirstHediffOfDef(HediffDefOf.Pregnant);
-            HediffComp_GameteGenes gameteGenesComp = hediff_Pregnant.TryGetComp<HediffComp_GameteGenes>();
+            HediffComp_GameteGenes gameteGenesComp = hediff_Pregnant?.TryGetComp<HediffComp_GameteGenes>();
             if(gameteGenesComp?.genes.Count>0)
             {
                 useFather = false;
@@ -90,7 +90,7 @@ namespace VEF.AnimalGenes
                 totalMotherStability += gene.stability;
             }
             int totalFatherStability = 0;
-            foreach (AnimalGeneDef gene in compFather.genes)
+            foreach (AnimalGeneDef gene in fatherGenes)
             {
                 totalFatherStability += gene.stability;
             }
@@ -101,7 +101,8 @@ namespace VEF.AnimalGenes
             {
                 pullFactor = Math.Min(Math.Abs(avgStability) / WorldComponent_AnimalGenes.maxStabilityPenalty, 1);
             }
-            foreach (AnimalGeneDef gene in comp.genes)
+            // RemoveGene changes the live list and clears the gene's effects.
+            foreach (AnimalGeneDef gene in comp.genes.ToArray())
             {
                 AnimalGeneUtility.RemoveGene(comp,gene);
             }
