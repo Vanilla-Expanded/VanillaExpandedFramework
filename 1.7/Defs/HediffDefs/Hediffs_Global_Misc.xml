@@ -26,23 +26,33 @@
 			<destroyedOutLabel>Burned out</destroyedOutLabel>
 		</injuryProps>
 	</HediffDef>
-	<HediffDef>
+	<HediffDef >
 		<defName>VEF_AcidBuildup</defName>
 		<hediffClass>VEF.AnimalBehaviours.Hediff_AcidBuildup</hediffClass>
 		<defaultLabelColor>(0.7, 1.0, 0.7)</defaultLabelColor>
 		<label>acid burn</label>
+		<tendable>true</tendable>
 		<lethalSeverity>1</lethalSeverity>
 		<makesSickThought>true</makesSickThought>
-		<description>A splash of acid that continues to cause burn wounds for quite some time after the initial attack.</description>
+		<description>A splash of acid that continues to cause burn wounds for quite some time after the initial attack. Can be treated to remove the acid and stop the burning.</description>
 		<comps>
 			<li Class="HediffCompProperties_Immunizable">
 				<severityPerDayNotImmune>-4</severityPerDayNotImmune>
+			</li>
+			<li Class="VEF.AnimalBehaviours.HediffCompProperties_RemoveIfTended">
+				
+			</li>
+			<li Class="HediffCompProperties_TendDuration">
+				<labelTendedWell>bandaged</labelTendedWell>
+				<labelTendedWellInner>tended</labelTendedWellInner>
+				<labelSolidTendedWell>tended</labelSolidTendedWell>
 			</li>
 		</comps>
 		<stages>
 			<li>
 				<label>minor, receiving burns</label>
 				<minSeverity>0</minSeverity>
+				<lifeThreatening>true</lifeThreatening>
 				<capMods>
 					<li>
 						<capacity>Consciousness</capacity>
@@ -52,8 +62,20 @@
 			</li>
 			<li>
 				<label>moderate, receiving burns</label>
+				<minSeverity>0.05</minSeverity>
+				<lifeThreatening>true</lifeThreatening>
+				<capMods>
+					<li>
+						<capacity>Consciousness</capacity>
+						<offset>-0.10</offset>
+					</li>
+				</capMods>
+			</li>
+			<li>
+				<label>major, receiving burns</label>
 				<minSeverity>0.40</minSeverity>
 				<vomitMtbDays>5</vomitMtbDays>
+				<lifeThreatening>true</lifeThreatening>
 				<capMods>
 					<li>
 						<capacity>Consciousness</capacity>
@@ -65,6 +87,7 @@
 				<label>serious, receiving burns</label>
 				<minSeverity>0.60</minSeverity>
 				<vomitMtbDays>1</vomitMtbDays>
+				<lifeThreatening>true</lifeThreatening>
 				<capMods>
 					<li>
 						<capacity>Consciousness</capacity>
