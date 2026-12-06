@@ -26,7 +26,7 @@
 			<destroyedOutLabel>Burned out</destroyedOutLabel>
 		</injuryProps>
 	</HediffDef>
-	<HediffDef >
+	<HediffDef>
 		<defName>VEF_AcidBuildup</defName>
 		<hediffClass>VEF.AnimalBehaviours.Hediff_AcidBuildup</hediffClass>
 		<defaultLabelColor>(0.7, 1.0, 0.7)</defaultLabelColor>
