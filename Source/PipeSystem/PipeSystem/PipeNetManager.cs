@@ -18,6 +18,10 @@ namespace PipeSystem
         public BoolGrid valveGrid;
         // Net needing the no storage alerts
         public List<PipeNet> noStorage = new List<PipeNet>();
+        // Thing currently being replaced through ReplaceThing, its replacement, and the nets the replacement joins
+        private Thing replacedThing;
+        private Thing replacementThing;
+        private readonly Dictionary<PipeNetDef, PipeNet> replacementNets = new();
 
         public PipeNetManager(Map map) : base(map)
         {
@@ -122,12 +126,95 @@ namespace PipeSystem
         }
 
         /// <summary>
+        /// Destroy a spawned thing and spawn another one in its place, keeping the PipeNet(s) the old thing was part of.
+        /// Destroying a connector normally destroys its whole net and rebuilds it from the neighbours, which is slow on large nets.
+        /// Since the replacement takes the same cells, the net layout doesn't change, so its comps join the old nets directly.
+        /// Falls back to a normal destroy and spawn if the replacement has a different size, or doesn't transmit every resource the old thing did.
+        /// </summary>
+        /// <param name="oldThing">Spawned thing to destroy, on this manager's map</param>
+        /// <param name="newThing">Unspawned thing to spawn at the old thing's position and rotation</param>
+        /// <param name="mode">Destroy mode used for the old thing</param>
+        /// <returns>The spawned replacement</returns>
+        public Thing ReplaceThing(Thing oldThing, Thing newThing, DestroyMode mode = DestroyMode.Vanish)
+        {
+            var position = oldThing.Position;
+            var rotation = oldThing.Rotation;
+
+            if (replacedThing != null || !CanKeepNets(oldThing, newThing))
+            {
+                oldThing.Destroy(mode);
+                return GenSpawn.Spawn(newThing, position, map, rotation);
+            }
+
+            replacedThing = oldThing;
+            replacementThing = newThing;
+            try
+            {
+                oldThing.Destroy(mode);
+                return GenSpawn.Spawn(newThing, position, map, rotation);
+            }
+            finally
+            {
+                replacedThing = null;
+                replacementThing = null;
+                replacementNets.Clear();
+                pipeNetsCount = pipeNets.Count;
+            }
+        }
+
+        /// <summary>
+        /// Check if the replacement can join the nets of the old thing, and store those nets in replacementNets.
+        /// </summary>
+        private bool CanKeepNets(Thing oldThing, Thing newThing)
+        {
+            replacementNets.Clear();
+            if (oldThing.Map != map || oldThing.def.size != newThing.def.size
+                || oldThing is not ThingWithComps oldWithComps || newThing is not ThingWithComps newWithComps)
+                return false;
+
+            foreach (var oldComp in oldWithComps.GetComps<CompResource>())
+            {
+                if (oldComp.PipeNet is null or { Destroyed: true })
+                    continue;
+
+                var replacementTransmits = false;
+                foreach (var newComp in newWithComps.GetComps<CompResource>())
+                {
+                    if (newComp.Props.pipeNet == oldComp.Props.pipeNet && newComp.TransmitResourceNow)
+                    {
+                        replacementTransmits = true;
+                        break;
+                    }
+                }
+                // The net may need to split without this connector, so it has to be rebuilt
+                if (!replacementTransmits)
+                {
+                    replacementNets.Clear();
+                    return false;
+                }
+
+                replacementNets[oldComp.Props.pipeNet] = oldComp.PipeNet;
+            }
+            return true;
+        }
+
+        /// <summary>
         /// Register a comp. If no adjacent PipeNet are found, a new one is created.
         /// Else it's added to an existing one, and merging PipeNet if necessary.
         /// </summary>
         /// <param name="comp"></param>
         public void RegisterConnector(CompResource comp)
         {
+            // Thing replaced through ReplaceThing: join the net the old thing was part of
+            if (replacementThing != null
+                && comp.parent == replacementThing
+                && replacementNets.TryGetValue(comp.Props.pipeNet, out var keptNet)
+                && !keptNet.Destroyed)
+            {
+                keptNet.RegisterComp(comp);
+                return;
+            }
+
             // Check if any other comp from the same parent is already registered
             for (var i = 0; i < comp.parent.AllComps.Count; i++)
             {
@@ -200,6 +287,18 @@ namespace PipeSystem
         {
             if (comp.PipeNet is null or { Destroyed: true })
                 return;
+
+            // Thing replaced through ReplaceThing: the replacement takes the same cells, so the net layout doesn't change.
+            // Only remove the comp from its net, instead of destroying the net and rebuilding it.
+            if (replacedThing != null && comp.parent == replacedThing)
+            {
+                var net = comp.PipeNet;
+                net.UnregisterComp(comp);
+                comp.PipeNet = null;
+                // The net destroys itself when its last connector is removed
+                pipeNetsCount = pipeNets.Count;
+                return;
+            }
 
             // Get all thing around
             List<Thing> things = NeighbourThingsCardinalAndSameInside(comp.parent);
