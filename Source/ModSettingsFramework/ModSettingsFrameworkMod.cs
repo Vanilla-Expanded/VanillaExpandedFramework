@@ -18,7 +18,7 @@ namespace ModSettingsFramework
         {
             if (fakeInit is false)
             {
-                new Harmony("ModSettingsFrameworkMod").PatchAll();
+                new Harmony("ModSettingsFrameworkMod").PatchAll(typeof(ModSettingsFrameworkMod).Assembly);
             }
         }
 
