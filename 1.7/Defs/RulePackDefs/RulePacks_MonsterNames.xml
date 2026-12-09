@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+	<RulePackDef>
+		<defName>VQEMH_MonsterName</defName>
+		<rulePack>
+			<rulesStrings>
+				<li>r_name->[monster_prefix][monster_suffix]</li>
+				<li>monster_prefix(priority=-1)->Dread</li>
+				<li>monster_suffix(priority=-1)->beast</li>
+			</rulesStrings>
+		</rulePack>
+	</RulePackDef>
+</Defs>

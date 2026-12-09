@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<LanguageData>
+	<VQEMH_StatsReport_Attributes>Relevant monster attributes</VQEMH_StatsReport_Attributes>
+	<VQEMH_AttributeCategory>Attribute category</VQEMH_AttributeCategory>
+	<VQEMH_AttributeCategoryDesc>The category of attributes this particular attribute belongs to</VQEMH_AttributeCategoryDesc>
+	<VQEMH_PowerLevel>Power level</VQEMH_PowerLevel>
+	<VQEMH_PowerLevelDesc>The relative power level of this monster attribute</VQEMH_PowerLevelDesc>
+	<VQEMH_PowerLevelDesc_Complete>Power level indicates the total difficulty that the monster will pose. It’s derived from all the attributes present on the monster.</VQEMH_PowerLevelDesc_Complete>
+	<VQEMH_TabMonster>Monster</VQEMH_TabMonster>
+	<VQEMH_MonsterAttributes>Monster attributes</VQEMH_MonsterAttributes>
+	<VQEMH_MonsterAttributes_Desc>A list of the attributes that modify the characteristics of this monster</VQEMH_MonsterAttributes_Desc>
+	<VQEMH_LeatherType>Leather type</VQEMH_LeatherType>
+	<VQEMH_MeatType>Meat type</VQEMH_MeatType>
+	<VQEMH_MeatType_Desc>The meat type that will be produced when the animal is butchered</VQEMH_MeatType_Desc>
+	<VQEMH_AdditionalButcherProducts>Additional butchery products</VQEMH_AdditionalButcherProducts>
+	<VQEMH_AdditionalButcherProducts_Desc>Additional butchery products (besides leather and meat) that will be produced when the animal is butchered</VQEMH_AdditionalButcherProducts_Desc>
+	<VQEMH_MonsterNotTameable>The monster refuses to be tamed!</VQEMH_MonsterNotTameable>
+	<VQEMH_AbilityAdded>Ability added</VQEMH_AbilityAdded>
+	<VQEMH_AbilityAdded_Desc>This attribute will add this ability when present</VQEMH_AbilityAdded_Desc>
+	<VQEMH_WeaponAdded>Weapon added</VQEMH_WeaponAdded>
+	<VQEMH_WeaponAdded_Desc>This attribute will add this weapon when present</VQEMH_WeaponAdded_Desc>
+	<VQEMH_CrossbreedsWith>Crossbreeds with</VQEMH_CrossbreedsWith>
+	<VQEMH_CrossbreedsWith_Desc>Can freely interbreed with these animals</VQEMH_CrossbreedsWith_Desc>
+	
+	
+</LanguageData>

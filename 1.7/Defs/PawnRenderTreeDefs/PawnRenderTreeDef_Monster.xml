@@ -1,0 +1,274 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+	<PawnRenderTreeDef>
+		<defName>VQEMH_MainRenderTree</defName>
+		<root Class="PawnRenderNodeProperties_Parent">
+			<debugLabel>Root</debugLabel>
+			<tagDef>Root</tagDef>
+			<children>
+				<li Class="VEF.Monsters.PawnRenderNodeProperties_MonsterGraphics">
+					<debugLabel>Body Outline</debugLabel>
+					<tagDef>Body</tagDef>
+					<useRottenColor>true</useRottenColor>
+					<nodeClass>VEF.Monsters.PawnRenderNode_MonsterGraphics</nodeClass>
+					<category>VQEMH_Body</category>
+					<graphicType>Outline</graphicType>
+					<children>
+						<li Class="VEF.Monsters.PawnRenderNodeProperties_MonsterGraphics">
+							<debugLabel>Body</debugLabel>
+							<nodeClass>VEF.Monsters.PawnRenderNode_MonsterGraphics</nodeClass>
+							<category>VQEMH_Body</category>
+							<graphicType>Main</graphicType>
+							<useRottenColor>true</useRottenColor>
+							<drawData>
+								<dataNorth>
+									<layer>12</layer>
+								</dataNorth>
+								<dataSouth>
+									<layer>12</layer>
+								</dataSouth>
+								<dataEast>
+									<layer>12</layer>
+								</dataEast>
+								<dataWest>
+									<layer>12</layer>
+								</dataWest>
+							</drawData>
+						</li>
+						<li Class="VEF.Monsters.PawnRenderNodeProperties_MonsterGraphics">
+							<debugLabel>Head Outline</debugLabel>
+							<nodeClass>VEF.Monsters.PawnRenderNode_MonsterGraphics</nodeClass>
+							<workerClass>VEF.Monsters.PawnRenderNodeWorker_MonsterGraphics_Offset</workerClass>
+							<category>VQEMH_Head</category>
+							<graphicType>Outline</graphicType>
+							<useRottenColor>true</useRottenColor>
+							<drawData>
+								<dataNorth>
+									<layer>4</layer>
+								</dataNorth>
+								<dataSouth>
+									<layer>10</layer>
+								</dataSouth>
+								<dataEast>
+									<layer>8</layer>
+								</dataEast>
+								<dataWest>
+									<layer>8</layer>
+								</dataWest>
+							</drawData>
+						</li>
+						<li Class="VEF.Monsters.PawnRenderNodeProperties_MonsterGraphics">
+							<debugLabel>Head</debugLabel>
+							<nodeClass>VEF.Monsters.PawnRenderNode_MonsterGraphics</nodeClass>
+							<workerClass>VEF.Monsters.PawnRenderNodeWorker_MonsterGraphics_Offset</workerClass>
+							<category>VQEMH_Head</category>
+							<graphicType>Main</graphicType>
+							<useRottenColor>true</useRottenColor>
+							<drawData>
+								<dataNorth>
+									<layer>10</layer>
+								</dataNorth>
+								<dataSouth>
+									<layer>16</layer>
+								</dataSouth>
+								<dataEast>
+									<layer>14</layer>
+								</dataEast>
+								<dataWest>
+									<layer>14</layer>
+								</dataWest>
+							</drawData>
+						</li>
+						<li Class="VEF.Monsters.PawnRenderNodeProperties_MonsterGraphics">
+							<debugLabel>Tail Outline</debugLabel>
+							<nodeClass>VEF.Monsters.PawnRenderNode_MonsterGraphics</nodeClass>
+							<workerClass>VEF.Monsters.PawnRenderNodeWorker_MonsterGraphics_Offset</workerClass>
+							<category>VQEMH_Tail</category>
+							<graphicType>Outline</graphicType>
+							<useRottenColor>true</useRottenColor>
+							<drawData>
+								<dataNorth>
+									<layer>8</layer>
+								</dataNorth>
+								<dataSouth>
+									<layer>-4</layer>
+								</dataSouth>
+								<dataEast>
+									<layer>-4</layer>
+								</dataEast>
+								<dataWest>
+									<layer>-4</layer>
+								</dataWest>
+							</drawData>
+						</li>
+						<li Class="VEF.Monsters.PawnRenderNodeProperties_MonsterGraphics">
+							<debugLabel>Tail</debugLabel>
+							<nodeClass>VEF.Monsters.PawnRenderNode_MonsterGraphics</nodeClass>
+							<workerClass>VEF.Monsters.PawnRenderNodeWorker_MonsterGraphics_Offset</workerClass>
+							<category>VQEMH_Tail</category>
+							<graphicType>Main</graphicType>
+							<useRottenColor>true</useRottenColor>
+							<drawData>
+								<dataNorth>
+									<layer>16</layer>
+								</dataNorth>
+								<dataSouth>
+									<layer>-2</layer>
+								</dataSouth>
+								<dataEast>
+									<layer>-2</layer>
+								</dataEast>
+								<dataWest>
+									<layer>-2</layer>
+								</dataWest>
+							</drawData>
+						</li>
+						<li Class="VEF.Monsters.PawnRenderNodeProperties_MonsterGraphics">
+							<debugLabel>Essential Attachment Outline</debugLabel>
+							<nodeClass>VEF.Monsters.PawnRenderNode_MonsterGraphics</nodeClass>
+							<workerClass>VEF.Monsters.PawnRenderNodeWorker_MonsterGraphics_Offset</workerClass>
+							<category>VQEMH_EssentialAttachment</category>
+							<graphicType>Outline</graphicType>
+							<useRottenColor>true</useRottenColor>
+							<drawData>
+								<dataNorth>
+									<layer>6</layer>
+								</dataNorth>
+								<dataSouth>
+									<layer>8</layer>
+								</dataSouth>
+								<dataEast>
+									<layer>10</layer>
+								</dataEast>
+								<dataWest>
+									<layer>10</layer>
+								</dataWest>
+							</drawData>
+						</li>
+						<li Class="VEF.Monsters.PawnRenderNodeProperties_MonsterGraphics">
+							<debugLabel>Essential Attachment</debugLabel>
+							<nodeClass>VEF.Monsters.PawnRenderNode_MonsterGraphics</nodeClass>
+							<workerClass>VEF.Monsters.PawnRenderNodeWorker_MonsterGraphics_Offset</workerClass>
+							<category>VQEMH_EssentialAttachment</category>
+							<graphicType>Main</graphicType>
+							<useRottenColor>true</useRottenColor>
+							<drawData>
+								<dataNorth>
+									<layer>14</layer>
+								</dataNorth>
+								<dataSouth>
+									<layer>14</layer>
+								</dataSouth>
+								<dataEast>
+									<layer>12</layer>
+								</dataEast>
+								<dataWest>
+									<layer>12</layer>
+								</dataWest>
+							</drawData>
+						</li>
+						<li Class="VEF.Monsters.PawnRenderNodeProperties_MonsterGraphics">
+							<debugLabel>Attachment Outline</debugLabel>
+							<nodeClass>VEF.Monsters.PawnRenderNode_MonsterGraphics</nodeClass>
+							<workerClass>VEF.Monsters.PawnRenderNodeWorker_MonsterGraphics_Offset</workerClass>
+							<category>VQEMH_Attachment</category>
+							<graphicType>Outline</graphicType>
+							<useRottenColor>true</useRottenColor>
+							<drawData>
+								<dataNorth>
+									<layer>6</layer>
+								</dataNorth>
+								<dataSouth>
+									<layer>8</layer>
+								</dataSouth>
+								<dataEast>
+									<layer>10</layer>
+								</dataEast>
+								<dataWest>
+									<layer>10</layer>
+								</dataWest>
+							</drawData>
+						</li>
+						<li Class="VEF.Monsters.PawnRenderNodeProperties_MonsterGraphics">
+							<debugLabel>Attachment</debugLabel>
+							<nodeClass>VEF.Monsters.PawnRenderNode_MonsterGraphics</nodeClass>
+							<workerClass>VEF.Monsters.PawnRenderNodeWorker_MonsterGraphics_Offset</workerClass>
+							<category>VQEMH_Attachment</category>
+							<graphicType>Main</graphicType>
+							<useRottenColor>true</useRottenColor>
+							<drawData>
+								<dataNorth>
+									<layer>14</layer>
+								</dataNorth>
+								<dataSouth>
+									<layer>14</layer>
+								</dataSouth>
+								<dataEast>
+									<layer>16</layer>
+								</dataEast>
+								<dataWest>
+									<layer>16</layer>
+								</dataWest>
+							</drawData>
+						</li>
+						<li Class="VEF.Monsters.PawnRenderNodeProperties_MonsterGraphics">
+							<debugLabel>Wings Outline</debugLabel>
+							<nodeClass>VEF.Monsters.PawnRenderNode_MonsterGraphics</nodeClass>
+							<workerClass>VEF.Monsters.PawnRenderNodeWorker_MonsterGraphics_Offset</workerClass>
+							<category>VQEMH_Wings</category>
+							<graphicType>Outline</graphicType>
+							<useRottenColor>true</useRottenColor>
+							<drawData>
+								<dataNorth>
+									<layer>6</layer>
+								</dataNorth>
+								<dataSouth>
+									<layer>8</layer>
+								</dataSouth>
+								<dataEast>
+									<layer>10</layer>
+								</dataEast>
+								<dataWest>
+									<layer>10</layer>
+								</dataWest>
+							</drawData>
+						</li>
+						<li Class="VEF.Monsters.PawnRenderNodeProperties_MonsterGraphics">
+							<debugLabel>Wings</debugLabel>
+							<nodeClass>VEF.Monsters.PawnRenderNode_MonsterGraphics</nodeClass>
+							<workerClass>VEF.Monsters.PawnRenderNodeWorker_MonsterGraphics_Offset</workerClass>
+							<category>VQEMH_Wings</category>
+							<graphicType>Main</graphicType>
+							<useRottenColor>true</useRottenColor>
+							<drawData>
+								<dataNorth>
+									<layer>7</layer>
+								</dataNorth>
+								<dataSouth>
+									<layer>14</layer>
+								</dataSouth>
+								<dataEast>
+									<layer>16</layer>
+								</dataEast>
+								<dataWest>
+									<layer>16</layer>
+								</dataWest>
+							</drawData>
+						</li>
+						<li>
+							<debugLabel>Pack</debugLabel>
+							<nodeClass>PawnRenderNode_AnimalPack</nodeClass>
+							<workerClass>PawnRenderNodeWorker_AnimalPack</workerClass>
+							<rotDrawMode>Fresh, Rotting</rotDrawMode>
+							<baseLayer>25</baseLayer>
+						</li>
+						<li Class="PawnRenderNodeProperties_Carried">
+							<debugLabel>Carried thing</debugLabel>
+							<workerClass>PawnRenderNodeWorker_Carried</workerClass>
+						</li>
+					</children>
+				</li>
+			</children>
+		</root>
+	</PawnRenderTreeDef>
+</Defs>

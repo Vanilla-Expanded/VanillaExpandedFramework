@@ -1,0 +1,43 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+	<VEF.Monsters.MonsterAttributeCategoryDef>
+		<defName>VQEMH_Body</defName>
+		<label>body</label>
+		<description>This represents the body of the monster.</description>
+	</VEF.Monsters.MonsterAttributeCategoryDef>
+	<VEF.Monsters.MonsterAttributeCategoryDef>
+		<defName>VQEMH_Head</defName>
+		<label>head</label>
+		<description>This represents the head of the monster.</description>
+	</VEF.Monsters.MonsterAttributeCategoryDef>
+	<VEF.Monsters.MonsterAttributeCategoryDef>
+		<defName>VQEMH_Tail</defName>
+		<label>tail</label>
+		<description>This represents the tail of the monster.</description>
+	</VEF.Monsters.MonsterAttributeCategoryDef>
+	<VEF.Monsters.MonsterAttributeCategoryDef>
+		<defName>VQEMH_Leather</defName>
+		<label>leather</label>
+		<description>This represents the leather of the monster and defines their color.</description>
+	</VEF.Monsters.MonsterAttributeCategoryDef>
+	<VEF.Monsters.MonsterAttributeCategoryDef>
+		<defName>VQEMH_Wings</defName>
+		<label>wings</label>
+		<description>This represents wings or similar appendages.</description>
+	</VEF.Monsters.MonsterAttributeCategoryDef>
+	<VEF.Monsters.MonsterAttributeCategoryDef>
+		<defName>VQEMH_EssentialAttachment</defName>
+		<label>essential attachment</label>
+		<description>This represents other attachments that will always appear.</description>
+	</VEF.Monsters.MonsterAttributeCategoryDef>
+	<VEF.Monsters.MonsterAttributeCategoryDef>
+		<defName>VQEMH_Attachment</defName>
+		<label>attachment</label>
+		<description>This represents other attachments such as spikes, tentacles, etc.</description>
+	</VEF.Monsters.MonsterAttributeCategoryDef>
+	<VEF.Monsters.MonsterAttributeCategoryDef>
+		<defName>VQEMH_Misc</defName>
+		<label>misc</label>
+		<description>This represents the rest of the attributes.</description>
+	</VEF.Monsters.MonsterAttributeCategoryDef>
+</Defs>

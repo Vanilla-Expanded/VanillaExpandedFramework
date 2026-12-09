@@ -1,0 +1,12 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+	<WorkGiverDef>
+		<defName>VQEMH_HunterHuntMonster</defName>
+		<label>hunt (monsters)</label>
+		<giverClass>VEF.Monsters.WorkGiver_HunterHuntMonster</giverClass>
+		<workType>Hunting</workType>
+		<verb>hunt</verb>
+		<gerund>hunting</gerund>
+		<priorityInType>100</priorityInType>
+	</WorkGiverDef>
+</Defs>

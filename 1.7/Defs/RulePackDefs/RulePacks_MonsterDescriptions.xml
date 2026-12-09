@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+	<RulePackDef>
+		<defName>VQEMH_MonsterDescription</defName>
+		<include>
+			<li>VQEMH_MonsterDescription_Beginnings</li>
+		</include>
+		<rulePack>
+			<rulesStrings>
+				<li>r_description(HasAttributes==false)->Little is known about [MonsterName].</li>
+				<li>r_description(HasAttributes==true)->[OpeningSentence] [AttributeSentences] [RemainingTraitsSentence]</li>
+				<li>RemainingTraitsSentence(HasRemainingTraits==false)-></li>
+				<li>RemainingTraitsSentence(HasRemainingTraits==true)->[RemainingTraitsBeginning] [RemainingTraits].</li>
+			</rulesStrings>
+		</rulePack>
+	</RulePackDef>
+	<RulePackDef>
+		<defName>VQEMH_MonsterDescription_Observations</defName>
+		<include>
+			<li>VQEMH_MonsterDescription_Beginnings</li>
+		</include>
+		<rulePack>
+			<rulesStrings>
+				<li>r_opening(HasAdjective==true,SentenceForm==AttributeState)->The [AttributeAdjective] [MonsterName] is [AttributeState]</li>
+				<li>r_opening(HasAdjective==true,SentenceForm==AttributeState)->The [AttributeAdjective] [MonsterName] is often described as [AttributeState]</li>
+				<li>r_opening(HasAdjective==true,SentenceForm==AttributeState)->Researchers describe the [AttributeAdjective] [MonsterName] as [AttributeState]</li>
+				<li>r_opening(HasAdjective==true,SentenceForm==AttributeState)->Field notes describe the [AttributeAdjective] [MonsterName] as [AttributeState]</li>
+				<li>r_opening(HasAdjective==true,SentenceForm==AttributeState)->Hunters describe the [AttributeAdjective] [MonsterName] as [AttributeState]</li>
+				<li>r_opening(HasAdjective==true,SentenceForm==AttributeState)->Accounts portray the [AttributeAdjective] [MonsterName] as [AttributeState]</li>
+				<li>r_opening(HasAdjective==true,SentenceForm==AttributeState)->Close observation reveals that the [AttributeAdjective] [MonsterName] is [AttributeState]</li>
+				<li>r_opening(HasAdjective==true,SentenceForm==AttributeState)->The [AttributeAdjective] [MonsterName] appears to be [AttributeState]</li>
+				<li>r_opening(HasAdjective==true,SentenceForm==AttributeState)->Witnesses remember the [AttributeAdjective] [MonsterName] as [AttributeState]</li>
+				<li>r_opening(HasAdjective==true,SentenceForm==AttributeState)->Observers agree that the [AttributeAdjective] [MonsterName] is [AttributeState]</li>
+				<li>r_opening(HasAdjective==true,SentenceForm==AttributeState)->Reports characterize the [AttributeAdjective] [MonsterName] as [AttributeState]</li>
+				<li>r_opening(HasAdjective==true,SentenceForm==AttributeState)->A closer look shows that the [AttributeAdjective] [MonsterName] is [AttributeState]</li>
+				<li>r_opening(HasAdjective==false,SentenceForm==AttributeState)->[MonsterName] is [AttributeState]</li>
+				<li>r_opening(HasAdjective==false,SentenceForm==AttributeState)->[MonsterName] is often described as [AttributeState]</li>
+				<li>r_opening(HasAdjective==false,SentenceForm==AttributeState)->Researchers describe [MonsterName] as [AttributeState]</li>
+				<li>r_opening(HasAdjective==false,SentenceForm==AttributeState)->Field notes describe [MonsterName] as [AttributeState]</li>
+				<li>r_opening(HasAdjective==false,SentenceForm==AttributeState)->Hunters describe [MonsterName] as [AttributeState]</li>
+				<li>r_opening(HasAdjective==false,SentenceForm==AttributeState)->Accounts portray [MonsterName] as [AttributeState]</li>
+				<li>r_opening(HasAdjective==false,SentenceForm==AttributeState)->Close observation reveals that [MonsterName] is [AttributeState]</li>
+				<li>r_opening(HasAdjective==false,SentenceForm==AttributeState)->[MonsterName] appears to be [AttributeState]</li>
+				<li>r_opening(HasAdjective==false,SentenceForm==AttributeState)->Witnesses remember [MonsterName] as [AttributeState]</li>
+				<li>r_opening(HasAdjective==false,SentenceForm==AttributeState)->Observers agree that [MonsterName] is [AttributeState]</li>
+				<li>r_opening(HasAdjective==false,SentenceForm==AttributeState)->Reports characterize [MonsterName] as [AttributeState]</li>
+				<li>r_opening(HasAdjective==false,SentenceForm==AttributeState)->A closer look shows that [MonsterName] is [AttributeState]</li>
+				<li>r_opening(HasAdjective==true,SentenceForm==Trait)->The [AttributeAdjective] [MonsterName] is recognizable by its [AttributeTrait].</li>
+				<li>r_opening(HasAdjective==true,SentenceForm==Trait)->Hunters recognize the [AttributeAdjective] [MonsterName] by its [AttributeTrait].</li>
+				<li>r_opening(HasAdjective==false,SentenceForm==Trait)->[MonsterName] is recognizable by its [AttributeTrait].</li>
+				<li>r_opening(HasAdjective==false,SentenceForm==Trait)->Hunters recognize [MonsterName] by its [AttributeTrait].</li>
+				<li>OpeningSubject(HasAdjective==true)->the [AttributeAdjective] [MonsterName]</li>
+				<li>OpeningSubject(HasAdjective==false)->[MonsterName]</li>
+				<li>r_opening(SentenceForm==AttributeScientific)->Researchers studying [OpeningSubject] agree that [AttributeScientific]</li>
+				<li>r_opening(SentenceForm==AttributeScientific)->Studies of [OpeningSubject] suggest that [AttributeScientific]</li>
+				<li>r_opening(SentenceForm==AttributeScientific)->Close examination of [OpeningSubject] shows that [AttributeScientific]</li>
+				<li>r_opening(SentenceForm==AttributeWitness)->Those who encountered [OpeningSubject] reported [AttributeWitness]</li>
+				<li>r_opening(SentenceForm==AttributeWitness)->Survivors of encounters with [OpeningSubject] recalled [AttributeWitness]</li>
+				<li>r_opening(SentenceForm==AttributeWitness)->Witnesses who saw [OpeningSubject] agreed [AttributeWitness]</li>
+				<li>r_opening(SentenceForm==AttributeCapability)->[OpeningSubject] can [AttributeCapability]</li>
+				<li>r_opening(SentenceForm==AttributeCapability)->Hunters have seen [OpeningSubject] [AttributeCapability]</li>
+				<li>r_opening(SentenceForm==AttributeCapability)->[OpeningSubject] has been known to [AttributeCapability]</li>
+				<li>r_opening(HasAdjective==false,SentenceForm==AttributeStandalone)->[AttributeStandalone]</li>
+				<li>r_observation(SentenceForm==AttributeScientific)->[AttributeScientificBeginning] [AttributeScientific]</li>
+				<li>r_observation(SentenceForm==AttributeWitness)->[AttributeWitnessBeginning] [AttributeWitness]</li>
+				<li>r_observation(SentenceForm==AttributeState)->[AttributeStateBeginning] [AttributeState]</li>
+				<li>r_observation(SentenceForm==AttributeCapability)->[AttributeCapabilityBeginning] [AttributeCapability]</li>
+				<li>r_observation(SentenceForm==AttributeStandalone)->[AttributeStandalone]</li>
+				<li>r_observation(SentenceForm==Trait)->[AttributeTraitBeginning] [AttributeTrait].</li>
+			</rulesStrings>
+		</rulePack>
+	</RulePackDef>
+	<RulePackDef>
+		<defName>VQEMH_MonsterDescription_Beginnings</defName>
+		<rulePack>
+			<rulesStrings>
+				<li>AttributeScientificBeginning->Researchers agree that</li>
+				<li>AttributeScientificBeginning->Field studies suggest that</li>
+				<li>AttributeScientificBeginning->Close examination shows that</li>
+				<li>AttributeScientificBeginning->Anatomical surveys indicate that</li>
+				<li>AttributeScientificBeginning->Current observations suggest that</li>
+				<li>AttributeScientificBeginning->Researchers have established that</li>
+				<li>AttributeScientificBeginning->The available evidence suggests that</li>
+				<li>AttributeScientificBeginning->Studies of the creature show that</li>
+				<li>AttributeScientificBeginning->Field research indicates that</li>
+				<li>AttributeScientificBeginning->Investigators have noted that</li>
+				<li>AttributeScientificBeginning->Careful observation reveals that</li>
+				<li>AttributeScientificBeginning->The prevailing scientific view is that</li>
+				<li>AttributeWitnessBeginning->Witnesses reported</li>
+				<li>AttributeWitnessBeginning->Survivors recalled</li>
+				<li>AttributeWitnessBeginning->Scouts observed</li>
+				<li>AttributeWitnessBeginning->Hunters claimed</li>
+				<li>AttributeWitnessBeginning->Those who encountered it said</li>
+				<li>AttributeWitnessBeginning->Local accounts recorded</li>
+				<li>AttributeWitnessBeginning->A surviving hunter reported</li>
+				<li>AttributeWitnessBeginning->Eyewitnesses recalled</li>
+				<li>AttributeWitnessBeginning->Trackers noted</li>
+				<li>AttributeWitnessBeginning->Field observers reported</li>
+				<li>AttributeWitnessBeginning->Several witnesses agreed</li>
+				<li>AttributeWitnessBeginning->Those who escaped remembered</li>
+				<li>AttributeStateBeginning->The beast is</li>
+				<li>AttributeStateBeginning->The creature is</li>
+				<li>AttributeStateBeginning->The animal is</li>
+				<li>AttributeStateBeginning->It is</li>
+				<li>AttributeStateBeginning->The beast is described as</li>
+				<li>AttributeStateBeginning->The creature is often described as</li>
+				<li>AttributeStateBeginning->Accounts describe the beast as</li>
+				<li>AttributeStateBeginning->Observers describe it as</li>
+				<li>AttributeStateBeginning->Field notes describe it as</li>
+				<li>AttributeStateBeginning->Hunters describe the creature as</li>
+				<li>AttributeStateBeginning->Reports describe it as</li>
+				<li>AttributeStateBeginning->Close observation reveals a creature that is</li>
+				<li>AttributeCapabilityBeginning->The beast can</li>
+				<li>AttributeCapabilityBeginning->The creature can</li>
+				<li>AttributeCapabilityBeginning->It can</li>
+				<li>AttributeCapabilityBeginning->The animal can</li>
+				<li>AttributeCapabilityBeginning->The beast is able to</li>
+				<li>AttributeCapabilityBeginning->The creature is able to</li>
+				<li>AttributeCapabilityBeginning->It is able to</li>
+				<li>AttributeCapabilityBeginning->This creature can</li>
+				<li>AttributeCapabilityBeginning->Observers have seen it</li>
+				<li>AttributeCapabilityBeginning->Hunters have watched it</li>
+				<li>AttributeCapabilityBeginning->It has been known to</li>
+				<li>AttributeCapabilityBeginning->When it needs to, the beast can</li>
+				<li>RemainingTraitsBeginning->Other distinguishing traits include its</li>
+				<li>RemainingTraitsBeginning->Other accounts describe its</li>
+				<li>RemainingTraitsBeginning->It also stands out for its</li>
+				<li>RemainingTraitsBeginning->Observers also note its</li>
+				<li>RemainingTraitsBeginning->Other recorded features include its</li>
+				<li>RemainingTraitsBeginning->Further identifying features include its</li>
+				<li>RemainingTraitsBeginning->Other accounts mention its</li>
+				<li>RemainingTraitsBeginning->Hunters also recognize it by its</li>
+				<li>RemainingTraitsBeginning->Reports also describe its</li>
+				<li>RemainingTraitsBeginning->It is further distinguished by its</li>
+				<li>RemainingTraitsBeginning->Accounts also make note of its</li>
+				<li>RemainingTraitsBeginning->It is also recognizable by its</li>
+				<li>AttributeTraitBeginning->The beast is recognizable by its</li>
+				<li>AttributeTraitBeginning->The creature is notable for its</li>
+				<li>AttributeTraitBeginning->Observers single out its</li>
+				<li>AttributeTraitBeginning->Accounts mention its</li>
+				<li>AttributeTraitBeginning->Hunters recognize it by its</li>
+				<li>AttributeTraitBeginning->A distinguishing feature is its</li>
+				<li>AttributeTraitBeginning->Field notes draw attention to its</li>
+				<li>AttributeTraitBeginning->The creature is known for its</li>
+				<li>AttributeTraitBeginning->The beast is marked by its</li>
+				<li>AttributeTraitBeginning->It is distinguished by its</li>
+				<li>AttributeTraitBeginning->Reports make note of its</li>
+				<li>AttributeTraitBeginning->One notable feature is its</li>
+			</rulesStrings>
+		</rulePack>
+	</RulePackDef>
+</Defs>
