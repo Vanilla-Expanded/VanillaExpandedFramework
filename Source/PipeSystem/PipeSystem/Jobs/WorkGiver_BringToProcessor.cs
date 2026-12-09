@@ -130,7 +130,7 @@ namespace PipeSystem
 
             List<Thing> searchSet = new List<Thing>();
            
-            List<ThingDef> validThingDefs = firstCategoryMissing.childThingDefs.Where(x => ingredient?.disallowedThingDefs?.Contains(x) == false &&
+            List<ThingDef> validThingDefs = firstCategoryMissing.DescendantThingDefs.Distinct().Where(x => ingredient?.disallowedThingDefs?.Contains(x) == false &&
             (!ingredient.onlySmeltable || x.smeltable) 
             )?.ToList();
             foreach (ThingDef thingDef in validThingDefs)
