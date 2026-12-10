@@ -88,8 +88,8 @@ namespace VEF.Monsters
 
         public float ConversionRatio(Pawn pawn)
         {
-            return pawn.ageTracker.CurKindLifeStage.bodyGraphicData.drawSize.magnitude
-                / pawn.kindDef.lifeStages.Last().bodyGraphicData.drawSize.magnitude;
+            return pawn.ageTracker.CurKindLifeStage.bodyGraphicData.drawSize.x
+                / pawn.kindDef.lifeStages.Last().bodyGraphicData.drawSize.x;
         }
     }
 }
