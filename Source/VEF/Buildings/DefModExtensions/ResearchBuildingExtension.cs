@@ -23,7 +23,7 @@ public class ResearchBuildingExtension : DefModExtension, IMergeable
             equivalentBenches.AddRangeUnique(other.equivalentBenches);
         }
 
-        if (!equivalentFacilities.NullOrEmpty())
+        if (!other.equivalentFacilities.NullOrEmpty())
         {
             equivalentFacilities ??= [];
             equivalentFacilities.AddRangeUnique(other.equivalentFacilities);
