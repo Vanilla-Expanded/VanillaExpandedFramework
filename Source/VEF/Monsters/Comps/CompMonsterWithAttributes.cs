@@ -14,7 +14,7 @@ namespace VEF.Monsters
         public List<MonsterAttributeDef> attributes = new List<MonsterAttributeDef>();
         public Color cachedLeatherColor = Color.white;
         public bool hasGeneratedName;
-        private string generatedDescription;
+        public string generatedDescription;
         private int descriptionVersion;
         public bool attributesGenerated;
         public bool alignmentPreview;
@@ -27,6 +27,7 @@ namespace VEF.Monsters
         List<int> dictionaryWorkGiverAmountList;
         public List<WorkGiver> cachedUnlockedWorkGivers = new List<WorkGiver>();
         public bool active = true;
+        public string buildingDescription;
 
         public string Description
         {

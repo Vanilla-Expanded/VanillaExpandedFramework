@@ -43,7 +43,7 @@ namespace VEF.Monsters
             {
                 return corpse.InnerPawn;
             }
-            if (thing.HasThingCategory(ThingCategoryDefOf.EggsFertilized))
+            if (thing.HasThingCategory(ThingCategoryDefOf.EggsFertilized) || thing is Building)
             {
                 return thing;
             }
@@ -249,7 +249,7 @@ namespace VEF.Monsters
             const float horizontalPadding = 16f;
             const float verticalPadding = 8f;
 
-            string description = comp.Props.useProceduralDescription ? comp.Description : comp.parent.def.description;
+            string description = comp.Props.useProceduralDescription ? comp.Description : comp.buildingDescription!=null ? comp.buildingDescription : comp.parent.def.description;
 
             if (descriptionOwner != comp)
             {

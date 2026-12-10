@@ -21,8 +21,8 @@ namespace VEF.Monsters
 
         public static string GenerateDescription(CompMonsterWithAttributes comp)
         {
-            Pawn pawn = (Pawn)comp.parent;
-            string name = pawn.Name?.ToStringShort ?? pawn.LabelNoCount;
+            Pawn pawn = comp.parent as Pawn ?? (comp.parent as Corpse)?.InnerPawn;
+            string name = pawn?.Name?.ToStringShort ?? comp.parent.LabelNoCount;
             List<MonsterAttributeDef> attributes = (comp.attributes ?? new List<MonsterAttributeDef>()).Append(comp.Props.forcedBodyAttribute).Where(attribute => attribute != null)
             .Distinct().OrderBy(attribute => attribute.uiOrder).ToList();
 

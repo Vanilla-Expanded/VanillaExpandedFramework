@@ -136,15 +136,19 @@ namespace VEF.Monsters
             {
                 List<ThingDef> possibleBaseAnimalsWithBodyInBudget = StaticCollections.monsters.Where(x =>
                     x.GetCompProperties<CompProperties_MonsterWithAttributes>() is CompProperties_MonsterWithAttributes compProperties &&
+                    compProperties.forcedBodyAttribute != null &&
                     (powerLevelOverride == -1 || compProperties.forcedBodyAttribute.powerLevel <= powerLevelOverride) &&
                     (!onlyHostile || compProperties.goManhunterOnSpawn)).ToList();
 
                 if (possibleBaseAnimalsWithBodyInBudget.Count == 0) return;
 
+               
+
                 ThingDef chosenMonster = possibleBaseAnimalsWithBodyInBudget.RandomElementByWeight(x =>
                     x.GetCompProperties<CompProperties_MonsterWithAttributes>() is CompProperties_MonsterWithAttributes compProperties
                         ? compProperties.forcedBodyAttribute.commonality
                         : 0f);
+              
 
                 PawnKindDef chosenMonsterPawnKind = DefDatabase<PawnKindDef>.AllDefsListForReading.Where(x => x.race == chosenMonster).First();
                 Faction faction = FactionUtility.DefaultFactionFrom(chosenMonsterPawnKind.defaultFactionDef);
