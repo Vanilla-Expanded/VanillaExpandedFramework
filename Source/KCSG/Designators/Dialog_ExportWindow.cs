@@ -71,7 +71,7 @@ namespace KCSG
             Widgets.Label(new Rect(0, 0, 500, 30), "Structure export menu");
             if (Widgets.ButtonImage(new Rect(530, 0, 30, 30), helpIcon))
             {
-                System.Diagnostics.Process.Start("https://github.com/AndroidQuazar/VanillaExpandedFramework/wiki/Exporting-buildings");
+                System.Diagnostics.Process.Start("https://github.com/Vanilla-Expanded/VanillaExpandedFramework/wiki/Exporting-buildings");
             }
 
             Text.Anchor = TextAnchor.MiddleLeft;
