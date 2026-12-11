@@ -60,6 +60,9 @@ namespace VEF.Monsters
         [Unsaved(false)]
         public CachedTexture attributeBGTexture;
 
+        //This field is only used by VQE Monster Hunt
+        public bool canTurnIntoTrophy = false;
+
         public override void ResolveReferences(ThingDef parentDef)
         {
             base.ResolveReferences(parentDef);
