@@ -62,19 +62,19 @@ namespace VEF.Monsters
 
         public string femaleOutlinePath;
 
-        public List<DrawData> headAttachmentPoints;
+        public List<DrawData> headAttachmentPoints = new List<DrawData>();
 
         public float headAttachmentScale;
 
-        public List<DrawData> tailAttachmentPoints;
+        public List<DrawData> tailAttachmentPoints = new List<DrawData>();
 
         public float tailAttachmentScale;
 
-        public List<DrawData> wingAttachmentPoints;
+        public List<DrawData> wingAttachmentPoints = new List<DrawData>();
 
         public float wingAttachmentScale = 1;
 
-        public List<DrawData> genericAttachmentPoints;
+        public List<DrawData> genericAttachmentPoints = new List<DrawData>();
 
         public float genericAttachmentScale = 1;
 

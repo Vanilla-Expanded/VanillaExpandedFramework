@@ -1,4 +1,5 @@
-﻿using System.Linq;
+﻿using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using Verse;
 
@@ -16,26 +17,24 @@ namespace VEF.Monsters
         {
             MonsterAttributeDef attribute = GetAttribute(parms);
 
-            switch (node.Props.category)
+            if (attribute == null)
+                return null;
+
+            List<DrawData> points = node.Props.category switch
             {
-                case var category when category == InternalDefOf.VQEMH_Head:
-                    return attribute.headAttachmentPoints?[node.Props.partIndex - 1];
+                var category when category == InternalDefOf.VQEMH_Head => attribute.headAttachmentPoints,
+                var category when category == InternalDefOf.VQEMH_Tail => attribute.tailAttachmentPoints,
+                var category when category == InternalDefOf.VQEMH_Attachment => attribute.genericAttachmentPoints,
+                var category when category == InternalDefOf.VQEMH_EssentialAttachment => attribute.genericAttachmentPoints,
+                var category when category == InternalDefOf.VQEMH_Wings => attribute.wingAttachmentPoints,
+                _ => null
+            };
 
-                case var category when category == InternalDefOf.VQEMH_Tail:
-                    return attribute.tailAttachmentPoints?[node.Props.partIndex - 1];
+            int index = node.Props.partIndex - 1;
 
-                case var category when category == InternalDefOf.VQEMH_Attachment:
-                    return attribute.genericAttachmentPoints?[node.Props.partIndex - 1];
-
-                case var category when category == InternalDefOf.VQEMH_EssentialAttachment:
-                    return attribute.genericAttachmentPoints?[node.Props.partIndex - 1];
-
-                case var category when category == InternalDefOf.VQEMH_Wings:
-                    return attribute.wingAttachmentPoints?[node.Props.partIndex - 1];
-
-                default:
-                    return null;
-            }
+            return points != null && index >= 0 && index < points.Count
+                ? points[index]
+                : null;
         }
 
         public override Vector3 OffsetFor(PawnRenderNode node, PawnDrawParms parms, out Vector3 pivot)
