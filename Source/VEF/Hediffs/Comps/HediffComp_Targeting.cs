@@ -88,6 +88,11 @@ namespace VEF.Hediffs
 
         public static bool SkipsTargetLock(Pawn target) => target.health.hediffSet.hediffs.Any(hediff => hediff.TryGetComp<HediffComp_Targeting>()?.Props.skipTargetLock is true);
 
+		public bool Targets(Verb verb) => verb?.EquipmentSource is { } weapon && (SourceWeapon is not { } source || source == weapon);
+
+		private ThingWithComps SourceWeapon => Pawn.equipment?.AllEquipmentListForReading
+			.FirstOrDefault(equipment => equipment.TryGetComp<Weapons.CompWeaponHediffs>()?.wearerHediffs?.Contains(parent) is true);
+
         public static Vector3 WeaponDrawPos(Pawn pawn, Vector3 targetPos)
         {
             var weapon = pawn.equipment?.Primary;
@@ -151,8 +156,7 @@ namespace VEF.Hediffs
             {
                 return;
             }
-            var stance = Pawn.stances.curStance as Stance_Warmup;
-            if (stance?.verb is not null)
+			if (Pawn.stances.curStance is Stance_Warmup stance && Targets(stance.verb))
             {
                 var target = stance.focusTarg;
                 EnsureMote(target);
@@ -173,7 +177,7 @@ namespace VEF.Hediffs
                 }
                 mote.Maintain();
             }
-            else if (LockMaintained)
+			else if (LockMaintained)
             {
                 EnsureMote(new LocalTargetInfo(lockedTarget));
                 mote.Scale = Mathf.Max(Props.initialTargetingMoteScale, 1f);

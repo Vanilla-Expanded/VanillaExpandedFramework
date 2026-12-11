@@ -19,7 +19,7 @@ namespace VEF.Hediffs
                 foreach (var hediff in __instance.stanceTracker.pawn.health.hediffSet.hediffs)
                 {
                     var comp = hediff.TryGetComp<HediffComp_Targeting>();
-                    if (comp != null)
+                    if (comp != null && comp.Targets(__instance.verb))
                     {
                         comp.DrawTargetingEffects(__instance.focusTarg);
                     }
