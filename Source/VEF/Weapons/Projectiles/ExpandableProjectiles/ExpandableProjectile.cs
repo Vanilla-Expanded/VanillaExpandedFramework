@@ -451,7 +451,7 @@ namespace VEF.Weapons
                 }
             }
 
-            if (!doFinalAnimations && (!IsMoving || pawnMoved))
+            if (!doFinalAnimations && (!IsMoving || (pawnMoved && !def.reachMaxRangeAlways)))
             {
                 doFinalAnimations = true;
                 var finalAnimationDuration = this.def.lifeTimeDuration - this.def.graphicData.MaterialsFadeOut.Length;
