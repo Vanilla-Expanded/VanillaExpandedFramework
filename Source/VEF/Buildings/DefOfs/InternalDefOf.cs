@@ -16,5 +16,7 @@ namespace VEF.Buildings
         public static JobDef VEF_RefuelSecondary;
 
         public static StatDef VEF_BuildingBreakdownFactor;
+
+        public static EffecterDef Damage_HitFlesh;
     }
 }
