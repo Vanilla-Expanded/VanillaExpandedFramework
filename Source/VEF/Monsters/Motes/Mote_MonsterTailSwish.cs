@@ -31,7 +31,7 @@ namespace VEF.Monsters
         {
             if (Find.UIRoot.HideMotes)
                 return;
-            mesh ??= MeshMakerPlanes.NewPlaneMesh(new Vector2(linearScale.x, linearScale.z), false, false, false);
+            mesh ??= MeshMakerPlanes.NewPlaneMesh(new Vector2(linearScale.x*def.graphicData.drawSize.x, linearScale.z * def.graphicData.drawSize.y), false, false, false);
             propertyBlock ??= new MaterialPropertyBlock();
             int frame = Mathf.Clamp(Mathf.FloorToInt(AgeSecs * FramesPerSecond), 0, FrameCount - 1);
             if (frame != lastFrame)
