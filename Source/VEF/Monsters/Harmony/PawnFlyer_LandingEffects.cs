@@ -16,7 +16,10 @@ namespace VEF.Monsters
         public static void Postfix(PawnFlyer __instance)
         {
             if (IsAirborneMonster(__instance))
-                MonsterAbilityEffects.LandingImpact(__instance.FlyingPawn, __instance.DestinationPos, __instance.Map);
+            {
+                MonsterAbilityEffects.LandingEffects(__instance.FlyingPawn, __instance.DestinationPos, __instance.Map);
+            }
+                
         }
     }
 }

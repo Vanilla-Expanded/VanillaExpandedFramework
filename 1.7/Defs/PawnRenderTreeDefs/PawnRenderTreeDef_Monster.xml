@@ -116,10 +116,10 @@
 									<layer>-2</layer>
 								</dataSouth>
 								<dataEast>
-									<layer>-2</layer>
+									<layer>2</layer>
 								</dataEast>
 								<dataWest>
-									<layer>-2</layer>
+									<layer>2</layer>
 								</dataWest>
 							</drawData>
 						</li>

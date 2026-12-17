@@ -94,11 +94,14 @@ namespace VEF.Monsters
             CreateFleck(map, data);
         }
 
-        public static void LandingImpact(Pawn pawn, Vector3 position, Map map)
+        public static void LandingEffects(Pawn pawn, Vector3 position, Map map)
         {
             var cell = position.ToIntVec3();
             if (!cell.InBounds(map) || cell.Fogged(map))
                 return;
+
+            ApplyLandingAttributeEffects(pawn, cell, map);
+
             float scale = FootprintScale(pawn);
             CreateFleck(map, FleckMaker.GetDataStatic(position, map, InternalDefOf.VQEMH_LandingShockwave, scale));
 
@@ -127,6 +130,64 @@ namespace VEF.Monsters
                 float shake = LandingShake(scale, distance, zoom);
                 if (shake > 0f)
                     Find.CameraDriver.shaker.DoShake(shake);
+            }
+        }
+
+        private static void ApplyLandingAttributeEffects(Pawn pawn, IntVec3 cell, Map map)
+        {
+            CompMonsterWithAttributes comp = pawn.MonsterAttributes;
+            if (comp?.attributes == null || comp.attributes.Count == 0) return;
+
+            float maxRadius = 0f;
+
+            foreach (MonsterAttributeDef attribute in comp.attributes)
+            {
+                if (attribute.hediffAfterJumping != null)
+                {
+                    pawn.health.AddHediff(attribute.hediffAfterJumping);
+                }
+                    
+                if (attribute.damageAfterJumping != null || attribute.hediffToOthersAfterJumping != null) {
+                    maxRadius = Mathf.Max(maxRadius, attribute.damageAfterJumpingRadius);
+                }                  
+            }
+
+            if (maxRadius <= 0f) return;
+
+            List<Thing> nearbyThings = new List<Thing>();
+
+            foreach (IntVec3 candidateCell in GenRadial.RadialCellsAround(cell, maxRadius, true))
+            {
+                if (!candidateCell.InBounds(map)) continue;
+
+                foreach (Thing thing in candidateCell.GetThingList(map))
+                {
+                    if (thing != pawn && !thing.Destroyed)
+                    {
+                        nearbyThings.Add(thing);
+                    }                    
+                }
+            }
+
+            foreach (MonsterAttributeDef attribute in comp.attributes)
+            {
+                float radius = attribute.damageAfterJumpingRadius;
+                if (radius <= 0f) continue;
+
+                foreach (Thing other in nearbyThings)
+                {
+                    if ((other.Position - cell).LengthHorizontal > radius) continue;
+
+                    if (attribute.hediffToOthersAfterJumping != null && other is Pawn affectedPawn)
+                    {
+                        affectedPawn.health.AddHediff(attribute.hediffToOthersAfterJumping);
+                    }                
+
+                    if (attribute.damageAfterJumping != null && attribute.damageAfterJumpingAmount > 0f)
+                    {
+                        other.TakeDamage(new DamageInfo(attribute.damageAfterJumping,attribute.damageAfterJumpingAmount,instigator: pawn));
+                    }
+                }
             }
         }
 

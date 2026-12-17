@@ -112,6 +112,12 @@ namespace VEF.Monsters
         public SoundDef soundCall;
         public SoundDef soundAngry;
 
+        public DamageDef damageAfterJumping;
+        public float damageAfterJumpingRadius;
+        public float damageAfterJumpingAmount;
+        public HediffDef hediffAfterJumping;
+        public HediffDef hediffToOthersAfterJumping;
+
         public override IEnumerable<string> ConfigErrors()
         {
             foreach (string item in base.ConfigErrors())
