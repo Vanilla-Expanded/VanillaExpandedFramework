@@ -100,7 +100,8 @@ namespace VEF.Monsters
             {
                 MonsterAttributeUtility.InheritAttributes(comp, motherAttributes, fatherAttributes, collatedTags, x => x.category == InternalDefOf.VQEMH_Misc, miscToInherit);
             }
-
+            comp.hasGeneratedName = false;
+            MonsterNameUtility.EnsureName(comp);
             comp.attributesGenerated = true;
         }
 
