@@ -1,4 +1,4 @@
-﻿using System.Linq;
+using System.Linq;
 using HarmonyLib;
 using RimWorld;
 using Verse;
@@ -47,6 +47,7 @@ namespace VEF.Weapons
                 }
 
             }
+            var isWarcasketWeapon = options.supportedTraits?.Contains("VFEP_WarcasketTrait") ?? false;
             if (pawn.apparel.WornApparel != null)
             {
                 foreach (var ap in pawn.apparel.WornApparel)
@@ -63,12 +64,11 @@ namespace VEF.Weapons
                     {
                         if (ap.def.tradeTags != null)
                         {
-                            if (ap.def.tradeTags.Contains("HiTechArmor") 
-                                && (thing.def.tradeTags is null || thing.def.tradeTags.Contains("VFEP_WarcasketWeapon")) is false)
+                            if (ap.def.tradeTags.Contains("Warcasket"))
                             {
                                 return true;
                             }
-                            else if (ap.def.tradeTags.Contains("Warcasket"))
+                            if (!isWarcasketWeapon && ap.def.tradeTags.Contains("HiTechArmor"))
                             {
                                 return true;
                             }

@@ -87,7 +87,7 @@ namespace PipeSystem
                     var taken = thing.SplitOff(needed);
                     count += taken.stackCount;
                     used = taken.stackCount;
-                    taken.Destroy();
+                    taken.Destroy(DestroyMode.WillReplace);
                 }
 
             }
@@ -95,7 +95,7 @@ namespace PipeSystem
             {
                 count += thing.stackCount;
                 used = thing.stackCount;
-                thing.Destroy();
+                thing.Destroy(DestroyMode.WillReplace);
             }
         }
 
