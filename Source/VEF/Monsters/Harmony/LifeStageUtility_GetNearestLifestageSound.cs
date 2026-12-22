@@ -39,7 +39,7 @@ namespace VEF.Monsters
                 return;
             }
 
-            SoundDef overrideSound = GetSoundOverride(comp, soundType.Value);
+            SoundDef overrideSound = GetSoundOverride(comp, soundType.Value,pawn.gender == Gender.Female);
 
             if (overrideSound != null)
             {
@@ -48,16 +48,16 @@ namespace VEF.Monsters
 
         }
 
-        public static SoundDef GetSoundOverride(CompMonsterWithAttributes comp, MonsterSoundType soundType)
+        public static SoundDef GetSoundOverride(CompMonsterWithAttributes comp, MonsterSoundType soundType, bool isFemale)
         {
             foreach (MonsterAttributeDef attribute in comp.attributes)
             {
                 SoundDef sound = soundType switch
                 {
-                    MonsterSoundType.Wounded => attribute.soundWounded,
-                    MonsterSoundType.Death => attribute.soundDeath,
-                    MonsterSoundType.Angry => attribute.soundAngry,
-                    MonsterSoundType.Call => attribute.soundCall,
+                    MonsterSoundType.Wounded => isFemale ? attribute.soundWoundedFemale ?? attribute.soundWounded : attribute.soundWounded,
+                    MonsterSoundType.Death => isFemale ? attribute.soundDeathFemale ?? attribute.soundDeath : attribute.soundDeath,
+                    MonsterSoundType.Angry => isFemale ? attribute.soundAngryFemale ?? attribute.soundAngry : attribute.soundAngry,
+                    MonsterSoundType.Call => isFemale ? attribute.soundCallFemale ?? attribute.soundCall : attribute.soundCall,
                     _ => null
                 };
 

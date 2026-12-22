@@ -112,6 +112,11 @@ namespace VEF.Monsters
         public SoundDef soundCall;
         public SoundDef soundAngry;
 
+        public SoundDef soundWoundedFemale;
+        public SoundDef soundDeathFemale;
+        public SoundDef soundCallFemale;
+        public SoundDef soundAngryFemale;
+
         public DamageDef damageAfterJumping;
         public float damageAfterJumpingRadius;
         public float damageAfterJumpingAmount;
