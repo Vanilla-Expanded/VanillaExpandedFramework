@@ -20,7 +20,7 @@ namespace VEF.Storyteller
             }, closeOnComplete: true);
         }
 
-        public static string GeneratePrefabXml(PrefabDef prefabDef, string defName, CellRect cellRect, bool includeRoof = false, bool includeSpace = true, bool skipNaturalTerrain = false)
+        public static string GeneratePrefabXml(PrefabDef prefabDef, string defName, CellRect cellRect, bool includeRoof = false, bool includeSpace = true)
         {
             var sb = new StringBuilder();
             var indent = "  ";
@@ -100,7 +100,6 @@ namespace VEF.Storyteller
                 {
                     if (item.def.HasTag("VEF_NullTerrain") || item.def.HasTag("VEF_PrefabBorder")) continue;
                     if (ModsConfig.OdysseyActive && !includeSpace && item.def == TerrainDefOf.Space) continue;
-                    if (skipNaturalTerrain && item.def.natural) continue;
                     sb.AppendLine(indent + indent + "<" + item.def.defName + ">");
                     if (item.color != null)
                     {
@@ -158,13 +157,13 @@ namespace VEF.Storyteller
             return sb.ToString();
         }
 
-        private static void EnsureBaseTerrains(PrefabDef prefabDef, CellRect rect, Map map, bool skipNaturalTerrain = false)
+        private static void EnsureBaseTerrains(PrefabDef prefabDef, CellRect rect, Map map)
         {
             var baseTerrains = new Dictionary<TerrainDef, HashSet<IntVec3>>();
             foreach (var cell in rect.Cells)
             {
                 var baseTerrain = GetBaseTerrain(map, cell);
-                if (baseTerrain == null || (!baseTerrain.isFoundation && baseTerrain.layerable) || ModsConfig.OdysseyActive && baseTerrain == TerrainDefOf.Space || baseTerrain.HasTag("VEF_NullTerrain") || skipNaturalTerrain && baseTerrain.natural) continue;
+                if (baseTerrain == null || cell.GetTerrain(map).HasTag("VEF_NullTerrain") || baseTerrain.HasTag("VEF_NullTerrain") || (!baseTerrain.isFoundation && baseTerrain.layerable) || ModsConfig.OdysseyActive && baseTerrain == TerrainDefOf.Space) continue;
 
                 if (!baseTerrains.TryGetValue(baseTerrain, out var cells))
                 {
@@ -215,10 +214,9 @@ namespace VEF.Storyteller
             private string prefix = "NewPrefab";
             private bool includeRoof = true;
             private bool includeSpace = true;
-            private bool skipNaturalTerrain;
             private bool hasSpaceTerrain;
             private CellRect rect;
-            public override Vector2 InitialSize => new Vector2(300f, hasSpaceTerrain ? 210f : 180f);
+            public override Vector2 InitialSize => new Vector2(300f, hasSpaceTerrain ? 180f : 150f);
 
             public Dialog_NameMassExport(CellRect rect)
             {
@@ -238,20 +236,19 @@ namespace VEF.Storyteller
                 listing.Label("Prefix:");
                 prefix = listing.TextEntry(prefix);
                 listing.CheckboxLabeled("Include roof", ref includeRoof);
-                listing.CheckboxLabeled("Skip natural terrain", ref skipNaturalTerrain);
                 if (hasSpaceTerrain)
                 {
                     listing.CheckboxLabeled("Include space terrain", ref includeSpace);
                 }
                 if (listing.ButtonText("Accept"))
                 {
-                    MassExport(rect, prefix, includeRoof, includeSpace, skipNaturalTerrain);
+                    MassExport(rect, prefix, includeRoof, includeSpace);
                     Close();
                 }
                 listing.End();
             }
 
-            private void MassExport(CellRect rect, string prefix, bool includeRoof, bool includeSpace, bool skipNaturalTerrain)
+            private void MassExport(CellRect rect, string prefix, bool includeRoof, bool includeSpace)
             {
                 var currentMap = Find.CurrentMap;
                 var list = new List<CellRect>();
@@ -351,9 +348,9 @@ namespace VEF.Storyteller
                 for (var j = 0; j < list.Count; j++)
                 {
                     var prefabDef = PrefabUtility.CreatePrefab(list[j], true, true);
-                    EnsureBaseTerrains(prefabDef, list[j], currentMap, skipNaturalTerrain);
+                    EnsureBaseTerrains(prefabDef, list[j], currentMap);
                     var defName = list.Count == 1 ? prefix : $"{prefix}_{j + 1}";
-                    var value = GeneratePrefabXml(prefabDef, defName, list[j], includeRoof, includeSpace, skipNaturalTerrain);
+                    var value = GeneratePrefabXml(prefabDef, defName, list[j], includeRoof, includeSpace);
                     sb.AppendLine(value);
                     PrefabReflection.SetDebugBuffer(prefabDef);
                 }
