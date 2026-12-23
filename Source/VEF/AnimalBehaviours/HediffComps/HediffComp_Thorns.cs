@@ -26,7 +26,7 @@ namespace VEF.AnimalBehaviours
         {
             base.Notify_PawnPostApplyDamage(dinfo, totalDamageDealt);
 
-            if(dinfo.Instigator is Pawn pawn)
+            if (dinfo.Instigator is Pawn pawn && pawn.CurrentEffectiveVerb?.IsMeleeAttack == true)
             {
                 DamageInfo newdinfo = new DamageInfo( def: Props.damageType, amount: Props.damageDone.RandomInRange, armorPenetration: Props.armorPenetration, instigator: parent.pawn);
 
