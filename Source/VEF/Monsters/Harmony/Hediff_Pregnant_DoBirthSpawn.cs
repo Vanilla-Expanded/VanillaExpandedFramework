@@ -83,6 +83,7 @@ namespace VEF.Monsters
 
             MonsterAttributeUtility.InheritAttributes(comp, motherAttributes, fatherAttributes, collatedTags, x => x.category == InternalDefOf.VQEMH_Head, comp.Props.headAmount);
             MonsterAttributeUtility.InheritAttributes(comp, motherAttributes, fatherAttributes, collatedTags, x => x.category == InternalDefOf.VQEMH_Tail, comp.Props.tailAmount);
+            MonsterAttributeUtility.InheritAttributes(comp, motherAttributes, fatherAttributes, collatedTags, x => x.category == InternalDefOf.VQEMH_EssentialAttachment, comp.Props.attachmentAmount);
             MonsterAttributeUtility.InheritAttributes(comp, motherAttributes, fatherAttributes, collatedTags, x => x.category == InternalDefOf.VQEMH_Attachment, comp.Props.attachmentAmount);
             MonsterAttributeUtility.InheritAttributes(comp, motherAttributes, fatherAttributes, collatedTags, x => x.category == InternalDefOf.VQEMH_Wings, 1);
             MonsterAttributeUtility.InheritAttributes(comp, motherAttributes, fatherAttributes, collatedTags, x => x.category == InternalDefOf.VQEMH_Leather, 1);
