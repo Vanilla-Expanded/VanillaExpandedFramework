@@ -15,14 +15,19 @@ namespace VEF.Monsters
                 return;
             }
 
-            string forcedLabel = comp.attributes.FirstOrDefault(attribute => attribute != null && !attribute.forceLabel.NullOrEmpty())?.forceLabel ?? comp.Props.forcedBodyAttribute?.forceLabel;
-            pawn.Name = new NameSingle(forcedLabel.NullOrEmpty() ? GenerateName(comp) : forcedLabel);
+            pawn.Name = new NameSingle(ChooseName(comp.Props, comp.attributes));
             comp.hasGeneratedName = true;
         }
 
-        public static string GenerateName(CompMonsterWithAttributes comp)
+        public static string ChooseName(CompProperties_MonsterWithAttributes props, List<MonsterAttributeDef> monsterAttributes)
         {
-            List<MonsterAttributeDef> attributes = comp.attributes.Append(comp.Props.forcedBodyAttribute).Where(attribute => attribute != null).Distinct().ToList();
+            var forcedLabel = monsterAttributes.FirstOrDefault(attribute => attribute is not null && !attribute.forceLabel.NullOrEmpty())?.forceLabel ?? props.forcedBodyAttribute?.forceLabel;
+            return forcedLabel.NullOrEmpty() ? GenerateName(props, monsterAttributes) : forcedLabel;
+        }
+
+        public static string GenerateName(CompProperties_MonsterWithAttributes props, List<MonsterAttributeDef> monsterAttributes)
+        {
+            var attributes = monsterAttributes.Append(props.forcedBodyAttribute).Where(attribute => attribute is not null).Distinct().ToList();
 
             List<MonsterAttributeDef> prefixSources = attributes.Where(attribute => HasSymbols(attribute.symbolPacks?.prefixSymbols)).ToList();
             List<MonsterAttributeDef> suffixSources = attributes.Where(attribute => HasSymbols(attribute.symbolPacks?.suffixSymbols)).ToList();
@@ -33,7 +38,7 @@ namespace VEF.Monsters
             MonsterAttributeDef suffixSource = (mixedSuffixSources.Count > 0 ? mixedSuffixSources : suffixSources).RandomElementWithFallback();
 
             GrammarRequest request = new GrammarRequest();
-            request.Includes.Add(comp.Props.nameMaker != null ? comp.Props.nameMaker : InternalDefOf.VQEMH_MonsterName);
+            request.Includes.Add(props.nameMaker ?? InternalDefOf.VQEMH_MonsterName);
             AddRules(request.Rules, "monster_prefix", prefixSource?.symbolPacks.prefixSymbols);
             AddRules(request.Rules, "monster_suffix", suffixSource?.symbolPacks.suffixSymbols, isSuffix: true);
 

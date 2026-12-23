@@ -225,7 +225,14 @@ namespace VEF.Storyteller
             }
             else
             {
-                quest.CreateQuest();
+                if (quest.CanCreateQuest())
+                {
+                    quest.CreateQuest();
+                }
+                else
+                {
+                    ScheduleQuestInTicks(quest, GenDate.TicksPerDay);
+                }
             }
             return true;
         }
@@ -259,7 +266,7 @@ namespace VEF.Storyteller
             {
                 return false;
             }
-            ScheduleQuestMTB(quest, (int)(GenDate.TicksPerDay * extension.daysUntilGrantAgainOnExpiry.RandomInRange));
+            ScheduleQuestInTicks(quest, (int)(GenDate.TicksPerDay * extension.daysUntilGrantAgainOnExpiry.RandomInRange));
             return true;
         }
 

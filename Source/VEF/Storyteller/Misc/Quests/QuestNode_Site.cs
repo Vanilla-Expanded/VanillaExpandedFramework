@@ -30,6 +30,11 @@ namespace VEF.Storyteller
 
         protected bool TryFindSiteTile(Map map, out PlanetTile tile)
         {
+            return TryFindSiteTile(map, out tile, null);
+        }
+
+        protected bool TryFindSiteTile(Map map, out PlanetTile tile, System.Predicate<PlanetTile> validator)
+        {
             tile = PlanetTile.Invalid;
             if (map == null)
             {
@@ -54,6 +59,15 @@ namespace VEF.Storyteller
                 checkBiome: true,
                 validSettlement: true
             );
+
+            if (validator is not null)
+            {
+                return Find.WorldGrid.Surface.FastTileFinder.Query(normal, allowedBiomes).Where(t =>
+                {
+                    var distance = Find.WorldGrid.ApproxDistanceInTiles(GenMath.SphericalDistance(Find.WorldGrid.GetTileCenter(t).normalized, Find.WorldGrid.GetTileCenter(map.Tile).normalized));
+                    return distance >= range.min && distance <= range.max && IsValidTile(t, allowedBiomes) && validator(t);
+                }).TryRandomElement(out tile);
+            }
 
             FastTileFinder.TileQueryParams desperate = new FastTileFinder.TileQueryParams(
                 map.Tile,
@@ -110,15 +124,25 @@ namespace VEF.Storyteller
             out string siteMapRemovedSignal, bool failWhenMapRemoved = true, 
             int timeoutTicks = 0)
         {
+            return GenerateSite(points, tile, parentFaction, slate, out siteMapGeneratedSignal, out siteMapRemovedSignal,
+                failWhenMapRemoved, timeoutTicks, null, null, QuestPart.SignalListenMode.OngoingOnly);
+        }
+
+        protected Site GenerateSite(float points, PlanetTile tile,
+            Faction parentFaction, Slate slate, out string siteMapGeneratedSignal,
+            out string siteMapRemovedSignal, bool failWhenMapRemoved,
+            int timeoutTicks, WorldObjectDef worldObjectDef, string spawnSignal,
+            QuestPart.SignalListenMode spawnListenMode)
+        {
             SitePartParams parms = new SitePartParams
             {
                 points = points,
                 threatPoints = points
             };
-            Site site = QuestGen_Sites.GenerateSite(new List<SitePartDefWithParams>
+            var site = QuestGen_Sites.GenerateSite(new List<SitePartDefWithParams>
             {
                 new SitePartDefWithParams(sitePartDef.GetValue(slate), parms)
-            }, tile, parentFaction);
+            }, tile, parentFaction, worldObjectDef: worldObjectDef);
             site.doorsAlwaysOpenForPlayerPawns = true;
             if (parentFaction != null && site.Faction != parentFaction)
             {
@@ -126,7 +150,7 @@ namespace VEF.Storyteller
             }
 
             QuestGen.slate.Set("site", site);
-            QuestGen.quest.SpawnWorldObject(site);
+            QuestGen.quest.SpawnWorldObject(site, inSignal: spawnSignal).signalListenMode = spawnListenMode;
             if (timeoutTicks > 0)
             {
                 QuestGen.quest.WorldObjectTimeout(site, timeoutTicks);

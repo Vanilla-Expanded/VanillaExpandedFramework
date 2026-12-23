@@ -9,6 +9,11 @@ namespace VEF.Storyteller
 {
     public static class QuestUtils
     {
+        public static bool CanCreateQuest(this QuestScriptDef questDef)
+        {
+            return questDef.CanRun(StorytellerUtility.DefaultThreatPointsNow(Find.World), Find.World);
+        }
+
         public static void CreateQuest(this QuestScriptDef questDef)
         {
             var quest = QuestUtility.GenerateQuestAndMakeAvailable(questDef, StorytellerUtility.DefaultThreatPointsNow(Find.World));

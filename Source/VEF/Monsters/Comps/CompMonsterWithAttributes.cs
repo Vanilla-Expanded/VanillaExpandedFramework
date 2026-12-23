@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using RimWorld;
 using UnityEngine;
+using VEF.AestheticScaling;
 using Verse;
 
 
@@ -81,8 +82,8 @@ namespace VEF.Monsters
             if (!respawningAfterLoad && !attributesGenerated)
             {
 
-                MonsterAttributeUtility.SpawnRandomMonster(IntVec3.Zero, null, doPostSpawn: false, existingPawn: pawn);
-                attributesGenerated = true;
+                MonsterAttributeUtility.GenerateAttributes(this);
+                pawn.ScalingData();
             }
             if (Props.useProceduralDescription)
             {
@@ -91,6 +92,23 @@ namespace VEF.Monsters
                 _ = Description;
             }
 
+        }
+
+        public void ApplyData(MonsterData data)
+        {
+            foreach (var attribute in data.attributes)
+            {
+                MonsterAttributeUtility.AddAttribute(this, attribute);
+            }
+            cachedLeatherColor = data.leatherColor;
+            if (data.name is not null)
+            {
+                ((Pawn)parent).Name = new NameSingle(data.name);
+                hasGeneratedName = true;
+            }
+            generatedDescription = data.description;
+            descriptionVersion = MonsterDescriptionUtility.FormatVersion;
+            attributesGenerated = true;
         }
 
         public override void PostExposeData()

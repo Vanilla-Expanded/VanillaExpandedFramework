@@ -15,6 +15,14 @@ namespace VEF.Storyteller
             if (tickToFire > 0 && Find.TickManager.TicksGame >= tickToFire
                 || mtbDays > 0 && Rand.MTBEventOccurs(mtbDays, 60000f, 60f))
             {
+                if (!questDef.CanCreateQuest())
+                {
+                    if (tickToFire > 0)
+                    {
+                        tickToFire = Find.TickManager.TicksGame + GenDate.TicksPerDay;
+                    }
+                    return false;
+                }
                 questDef.CreateQuest();
                 return true;
             }

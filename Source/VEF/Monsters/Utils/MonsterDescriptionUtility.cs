@@ -23,22 +23,27 @@ namespace VEF.Monsters
         {
             Pawn pawn = comp.parent as Pawn ?? (comp.parent as Corpse)?.InnerPawn;
             string name = pawn?.Name?.ToStringShort ?? comp.parent.LabelNoCount;
-            List<MonsterAttributeDef> attributes = (comp.attributes ?? new List<MonsterAttributeDef>()).Append(comp.Props.forcedBodyAttribute).Where(attribute => attribute != null)
-            .Distinct().OrderBy(attribute => attribute.uiOrder).ToList();
+            return GenerateDescription(comp.Props, comp.attributes ?? [], name);
+        }
 
-            List<MonsterAttributeDef> forcedDescriptions = attributes.Where(attribute => attribute != comp.Props.forcedBodyAttribute && !string.IsNullOrWhiteSpace(attribute.forceDescription)).ToList();
+        public static string GenerateDescription(CompProperties_MonsterWithAttributes props, List<MonsterAttributeDef> monsterAttributes, string name)
+        {
+            var attributes = monsterAttributes.Append(props.forcedBodyAttribute).Where(attribute => attribute is not null)
+                .Distinct().OrderBy(attribute => attribute.uiOrder).ToList();
+
+            var forcedDescriptions = attributes.Where(attribute => attribute != props.forcedBodyAttribute && !string.IsNullOrWhiteSpace(attribute.forceDescription)).ToList();
             if (forcedDescriptions.Count > 0)
             {
-                if (!string.IsNullOrWhiteSpace(comp.Props.forcedBodyAttribute?.forceDescription))
+                if (!string.IsNullOrWhiteSpace(props.forcedBodyAttribute?.forceDescription))
                 {
-                    forcedDescriptions.Add(comp.Props.forcedBodyAttribute);
+                    forcedDescriptions.Add(props.forcedBodyAttribute);
                 }
                 return string.Join("\n\n", forcedDescriptions.Select(attribute => attribute.forceDescription.Trim()));
             }
 
-            RulePackDef observations = comp.Props.descriptionMaker_Observations ?? InternalDefOf.VQEMH_MonsterDescription_Observations;
+            var observations = props.descriptionMaker_Observations ?? InternalDefOf.VQEMH_MonsterDescription_Observations;
             GrammarRequest description = CreateRequest(name);
-            description.Includes.Add(comp.Props.descriptionMaker ?? InternalDefOf.VQEMH_MonsterDescription);
+            description.Includes.Add(props.descriptionMaker ?? InternalDefOf.VQEMH_MonsterDescription);
             description.Constants["HasAttributes"] = attributes.Count > 0 ? "true" : "false";
 
             string opening = string.Empty;
@@ -48,7 +53,7 @@ namespace VEF.Monsters
 
             if (remaining.Count > 0)
             {
-                MonsterAttributeDef body = remaining.FirstOrDefault(attribute => attribute == comp.Props.forcedBodyAttribute)?? remaining.FirstOrDefault(attribute => attribute.category == InternalDefOf.VQEMH_Body)?? remaining[0];
+                var body = remaining.FirstOrDefault(attribute => attribute == props.forcedBodyAttribute) ?? remaining.FirstOrDefault(attribute => attribute.category == InternalDefOf.VQEMH_Body) ?? remaining[0];
                 remaining.Remove(body);
 
                 MonsterAttributeDef adjectiveAttribute = null;
