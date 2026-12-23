@@ -88,7 +88,8 @@ namespace VEF.Monsters
             MonsterAttributeUtility.InheritAttributes(comp, motherAttributes, fatherAttributes, collatedTags, x => x.category == InternalDefOf.VQEMH_Wings, 1);
             MonsterAttributeUtility.InheritAttributes(comp, motherAttributes, fatherAttributes, collatedTags, x => x.category == InternalDefOf.VQEMH_Leather, 1);
 
-            // average number of Misc attributes possessed by the parents, otherwise the offspring tend to accumulate the maximum!
+            // Average number of Misc attributes possessed by the parents,
+            // otherwise the offspring tend to accumulate the maximum!
             int motherMiscCount = motherAttributes.Count(x => x.category == InternalDefOf.VQEMH_Misc);
             int fatherMiscCount = fatherAttributes.Count(x => x.category == InternalDefOf.VQEMH_Misc);
 
@@ -99,7 +100,27 @@ namespace VEF.Monsters
 
             if (miscToInherit > 0)
             {
-                MonsterAttributeUtility.InheritAttributes(comp, motherAttributes, fatherAttributes, collatedTags, x => x.category == InternalDefOf.VQEMH_Misc, miscToInherit);
+                // Prioritize Misc attributes shared by both parents
+                List<MonsterAttributeDef> sharedMiscAttributes = motherAttributes.Where(x => x.category == InternalDefOf.VQEMH_Misc && fatherAttributes.Contains(x))
+                .Where(x => !comp.attributes.Contains(x) && collatedTags.ContainsNone(x.exclusionTags)).Distinct().InRandomOrder().ToList();
+
+                foreach (MonsterAttributeDef attribute in sharedMiscAttributes)
+                {
+                    if (miscToInherit <= 0)
+                    {
+                        break;
+                    }
+
+                    MonsterAttributeUtility.AddAttribute(comp, attribute);
+                    collatedTags.AddRange(attribute.attributeTags);
+                    miscToInherit--;
+                }
+
+                // Fill remaining slots with other parental Misc attributes
+                if (miscToInherit > 0)
+                {
+                    MonsterAttributeUtility.InheritAttributes(comp, motherAttributes, fatherAttributes, collatedTags, x => x.category == InternalDefOf.VQEMH_Misc, miscToInherit);
+                }
             }
             comp.hasGeneratedName = false;
             MonsterNameUtility.EnsureName(comp);
