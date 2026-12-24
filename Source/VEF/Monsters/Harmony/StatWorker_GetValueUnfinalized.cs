@@ -10,7 +10,7 @@ namespace VEF.Monsters
 
     public class VEF_Monsters_StatWorker_GetValueUnfinalized_Patch
     {
-      
+
         public static void ApplyStatModifiers(StatDef ___stat, StatRequest req, ref float __result)
         {
             Pawn pawn = req.Thing as Pawn;
@@ -51,10 +51,37 @@ namespace VEF.Monsters
                                     }
                                 }
                             }
+
+
+
                         }
                     }
 
 
+                }
+                // Apparel attribute modifiers.
+                if (pawn?.apparel?.WornApparel != null)
+                {
+                    foreach (Apparel apparel in pawn.apparel.WornApparel)
+                    {
+                        var attributes = apparel.MonsterAttributes?.attributes;
+
+                        if (attributes.NullOrEmpty())
+                            continue;
+
+                        foreach (MonsterAttributeDef attribute in attributes)
+                        {
+                            if (!attribute.equippedStatOffsets.NullOrEmpty())
+                            {
+                                __result += attribute.equippedStatOffsets.GetStatOffsetFromList(___stat);
+                            }
+
+                            if (!attribute.equippedStatFactors.NullOrEmpty())
+                            {
+                                __result *= attribute.equippedStatFactors.GetStatFactorFromList(___stat);
+                            }
+                        }
+                    }
                 }
 
             }

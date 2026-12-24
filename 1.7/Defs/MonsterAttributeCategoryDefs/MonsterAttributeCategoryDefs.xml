@@ -40,4 +40,9 @@
 		<label>misc</label>
 		<description>This represents the rest of the attributes.</description>
 	</VEF.Monsters.MonsterAttributeCategoryDef>
+	<VEF.Monsters.MonsterAttributeCategoryDef>
+		<defName>VQEMH_NonRandom</defName>
+		<label>non-random</label>
+		<description>This category will NEVER be randomly selected by monsters, and is reserved for special cases such as apparel attributes.</description>
+	</VEF.Monsters.MonsterAttributeCategoryDef>
 </Defs>

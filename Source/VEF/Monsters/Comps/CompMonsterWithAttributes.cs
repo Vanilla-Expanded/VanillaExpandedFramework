@@ -1,7 +1,8 @@
-﻿using System;
+﻿using RimWorld;
+using System;
 using System.Collections.Generic;
 using System.Linq;
-using RimWorld;
+using System.Text;
 using UnityEngine;
 using VEF.AestheticScaling;
 using Verse;
@@ -265,6 +266,53 @@ namespace VEF.Monsters
                 if (added.Add(workGiverDef))
                 {
                     cachedUnlockedWorkGivers.Add(workGiverDef.Worker);
+                }
+            }
+        }
+
+        public override IEnumerable<StatDrawEntry> SpecialDisplayStats()
+        {
+            yield return new StatDrawEntry(StatCategoryDefOf.BasicsImportant,"VQEMH_MaximumAttributes".Translate(),Props.maxAmountOfAttributes.ToString(),"VQEMH_MaximumAttributesDesc".Translate(),4080);
+
+            if (attributes.NullOrEmpty())yield break;
+
+            foreach (MonsterAttributeDef attribute in attributes)
+            {
+                if (!attribute.equippedStatOffsets.NullOrEmpty())
+                {
+                    foreach (StatModifier modifier in attribute.equippedStatOffsets)
+                    {
+                        StatDef stat = modifier.stat;
+                        float value = modifier.value;
+
+                        StringBuilder report = new StringBuilder(stat.description);
+                        report.AppendLine();
+                        report.AppendLine();
+                        report.AppendLine("StatsReport_BaseValue".Translate() + ": " +stat.ValueToString(value, ToStringNumberSense.Offset, stat.finalizeEquippedStatOffset));
+                        report.AppendLine();
+                        report.AppendLine("StatsReport_FinalValue".Translate() + ": " +stat.ValueToString(value, ToStringNumberSense.Offset, !stat.formatString.NullOrEmpty()));
+
+                        yield return new StatDrawEntry(StatCategoryDefOf.EquippedStatOffsets,stat,value,StatRequest.ForEmpty(),ToStringNumberSense.Offset,null,forceUnfinalizedMode: true).SetReportText(report.ToString());
+                    }
+                }
+
+                if (!attribute.equippedStatFactors.NullOrEmpty())
+                {
+                    foreach (StatModifier modifier in attribute.equippedStatFactors)
+                    {
+                        StatDef stat = modifier.stat;
+                        float value = modifier.value;
+
+                        StringBuilder report = new StringBuilder(stat.description);
+                        report.AppendLine();
+                        report.AppendLine();
+                        report.AppendLine("StatsReport_BaseValue".Translate() + ": " +stat.ValueToString(value, ToStringNumberSense.Factor));
+
+                        report.AppendLine();
+                        report.AppendLine("StatsReport_FinalValue".Translate() + ": " +stat.ValueToString(value, ToStringNumberSense.Factor));
+
+                        yield return new StatDrawEntry(StatCategoryDefOf.EquippedStatOffsets,stat,value,StatRequest.ForEmpty(),ToStringNumberSense.Factor,null,forceUnfinalizedMode: true).SetReportText(report.ToString());
+                    }
                 }
             }
         }

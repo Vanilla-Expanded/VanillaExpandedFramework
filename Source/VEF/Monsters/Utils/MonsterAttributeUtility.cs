@@ -31,18 +31,21 @@ namespace VEF.Monsters
             comp?.AddUnlockedWorkGivers(attribute);
             comp?.cachedLeatherColor = Color.white;
             comp?.InvalidateDescription();
-            Pawn pawn = comp?.parent as Pawn;
+
+            foreach (StatModifier statModifier in attribute.statFactors)
+            {
+                statModifier.stat.Worker.ClearCacheForThing(comp.parent);
+                if (statModifier.stat == StatDefOf.MaxHitPoints) { comp.parent.HitPoints = comp.parent.MaxHitPoints; }              
+            }
+            foreach (StatModifier statModifier2 in attribute.statOffsets)
+            {
+                statModifier2.stat.Worker.ClearCacheForThing(comp.parent);
+                if (statModifier2.stat == StatDefOf.MaxHitPoints) { comp.parent.HitPoints = comp.parent.MaxHitPoints; }
+            }
+            Pawn pawn = comp.parent as Pawn;
             if (pawn != null)
             {
-                foreach (StatModifier statModifier in attribute.statFactors)
-                {
-                    statModifier.stat.Worker.ClearCacheForThing(pawn);
 
-                }
-                foreach (StatModifier statModifier2 in attribute.statOffsets)
-                {
-                    statModifier2.stat.Worker.ClearCacheForThing(pawn);
-                }
                 if (attribute.hediffToAdd != null)
                 {
                     pawn.health.AddHediff(attribute.hediffToAdd);
@@ -93,17 +96,18 @@ namespace VEF.Monsters
             comp.RemoveUnlockedWorkGivers(attribute);
             comp.cachedLeatherColor = Color.white;
             comp.InvalidateDescription();
+            foreach (StatModifier statModifier in attribute.statFactors)
+            {
+                statModifier.stat.Worker.ClearCacheForThing(comp.parent);
+            }
+            foreach (StatModifier statModifier2 in attribute.statOffsets)
+            {
+                statModifier2.stat.Worker.ClearCacheForThing(comp.parent);
+            }
             Pawn pawn = comp?.parent as Pawn;
             if (pawn != null)
             {
-                foreach (StatModifier statModifier in attribute.statFactors)
-                {
-                    statModifier.stat.Worker.ClearCacheForThing(pawn);
-                }
-                foreach (StatModifier statModifier2 in attribute.statOffsets)
-                {
-                    statModifier2.stat.Worker.ClearCacheForThing(pawn);
-                }
+
                 if (attribute.hediffToAdd != null)
                 {
                     Hediff hediffToRemove = pawn.health.hediffSet.GetFirstHediffOfDef(attribute.hediffToAdd);

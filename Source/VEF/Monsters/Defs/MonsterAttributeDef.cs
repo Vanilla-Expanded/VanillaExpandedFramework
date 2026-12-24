@@ -9,6 +9,7 @@ namespace VEF.Monsters
 {
     public class MonsterAttributeDef : Def
     {
+
         [NoTranslate]
         public string iconPath;
 
@@ -39,6 +40,10 @@ namespace VEF.Monsters
         public List<StatModifier> statFactors = new List<StatModifier>();
 
         public List<ConditionalStatAffecter> conditionalStatAffecters;
+
+        public List<StatModifier> equippedStatFactors;
+
+        public List<StatModifier> equippedStatOffsets;
 
         public float marketValueFactor = 1f;
 
@@ -107,6 +112,7 @@ namespace VEF.Monsters
         public string forceDescription = "";
 
         public List<WorkTypeDef> unlockedWorkTypes;
+
         public List<WorkGiverDef> unlockedWorkGivers;
 
         public SoundDef soundWounded;
@@ -215,6 +221,7 @@ namespace VEF.Monsters
             }
 
             bool effectsTitleWritten = false;
+            bool wornEffectsTitleWritten = false;
             if (!statFactors.NullOrEmpty())
             {
                 for (int i = 0; i < statFactors.Count; i++)
@@ -226,6 +233,7 @@ namespace VEF.Monsters
                     }
                 }
             }
+            
             if (!conditionalStatAffecters.NullOrEmpty())
             {
                 for (int num2 = 0; num2 < conditionalStatAffecters.Count; num2++)
@@ -244,19 +252,29 @@ namespace VEF.Monsters
                     }
                 }
             }
-
+            if (!equippedStatFactors.NullOrEmpty())
+            {
+                for (int i = 0; i < equippedStatFactors.Count; i++)
+                {
+                    StatModifier statModifier = equippedStatFactors[i];
+                    if (statModifier.stat.CanShowWithLoadedMods())
+                    {
+                        AppendWornEffectLine(statModifier.stat.LabelCap + " " + statModifier.ToStringAsFactor);
+                    }
+                }
+            }
             if (!statOffsets.NullOrEmpty())
             {
                 for (int l = 0; l < statOffsets.Count; l++)
                 {
-                    StatModifier statModifier3 = statOffsets[l];
-                    if (statModifier3.stat.CanShowWithLoadedMods())
+                    StatModifier statModifier = statOffsets[l];
+                    if (statModifier.stat.CanShowWithLoadedMods())
                     {
-                        AppendEffectLine(statModifier3.stat.LabelCap + " " + statModifier3.ValueToStringAsOffset);
+                        AppendEffectLine(statModifier.stat.LabelCap + " " + statModifier.ValueToStringAsOffset);
                     }
                 }
             }
-
+            
             if (!conditionalStatAffecters.NullOrEmpty())
             {
                 for (int num5 = 0; num5 < conditionalStatAffecters.Count; num5++)
@@ -275,7 +293,17 @@ namespace VEF.Monsters
                     }
                 }
             }
-
+            if (!equippedStatOffsets.NullOrEmpty())
+            {
+                for (int l = 0; l < equippedStatOffsets.Count; l++)
+                {
+                    StatModifier statModifier = equippedStatOffsets[l];
+                    if (statModifier.stat.CanShowWithLoadedMods())
+                    {
+                        AppendWornEffectLine(statModifier.stat.LabelCap + " " + statModifier.ValueToStringAsOffset);
+                    }
+                }
+            }
 
             if (extraDescriptions != "")
             {
@@ -291,6 +319,15 @@ namespace VEF.Monsters
                 {
                     sb.AppendLineTagged(("Effects".Translate().CapitalizeFirst() + ":").Colorize(ColoredText.TipSectionTitleColor));
                     effectsTitleWritten = true;
+                }
+                sb.AppendLine("  - " + text);
+            }
+            void AppendWornEffectLine(string text)
+            {
+                if (!wornEffectsTitleWritten)
+                {
+                    sb.AppendLineTagged(("VQEMH_WornEffects".Translate().CapitalizeFirst() + ":").Colorize(ColoredText.TipSectionTitleColor));
+                    wornEffectsTitleWritten = true;
                 }
                 sb.AppendLine("  - " + text);
             }
@@ -355,18 +392,39 @@ namespace VEF.Monsters
                     }
                 }
             }
+            if (equippedStatOffsets != null)
+            {
+                for (int k = 0; k < equippedStatOffsets.Count; k++)
+                {
+                    StatModifier statModifier = equippedStatOffsets[k];
+                    if (statModifier.stat.CanShowWithLoadedMods())
+                    {
+                        yield return new StatDrawEntry(StatCategoryDefOf.CapacityEffects, statModifier.stat.LabelCap, statModifier.ValueToStringAsOffset, statModifier.stat.description, 4070);
+                    }
+                }
+            }
             if (statFactors != null)
             {
                 for (int k = 0; k < statFactors.Count; k++)
                 {
-                    StatModifier statModifier2 = statFactors[k];
-                    if (statModifier2.stat.CanShowWithLoadedMods())
+                    StatModifier statModifier = statFactors[k];
+                    if (statModifier.stat.CanShowWithLoadedMods())
                     {
-                        yield return new StatDrawEntry(StatCategoryDefOf.CapacityEffects, statModifier2.stat.LabelCap, statModifier2.ToStringAsFactor, statModifier2.stat.description, 4070);
+                        yield return new StatDrawEntry(StatCategoryDefOf.CapacityEffects, statModifier.stat.LabelCap, statModifier.ToStringAsFactor, statModifier.stat.description, 4070);
                     }
                 }
             }
-
+            if (equippedStatFactors != null)
+            {
+                for (int k = 0; k < equippedStatFactors.Count; k++)
+                {
+                    StatModifier statModifier = equippedStatFactors[k];
+                    if (statModifier.stat.CanShowWithLoadedMods())
+                    {
+                        yield return new StatDrawEntry(StatCategoryDefOf.CapacityEffects, statModifier.stat.LabelCap, statModifier.ToStringAsFactor, statModifier.stat.description, 4070);
+                    }
+                }
+            }
             if (!conditionalStatAffecters.NullOrEmpty())
             {
                 for (int num2 = 0; num2 < conditionalStatAffecters.Count; num2++)

@@ -57,6 +57,11 @@ namespace VEF.Monsters
             
             harm.Patch(AccessTools.Method(typeof(Widgets), "DefIcon"),
                postfix: new HarmonyMethod(typeof(VEF_Monsters_Widgets_DefIcon_Patch), "DoAttributeDefIcon"));
+
+            harm.Patch(AccessTools.Method(typeof(Pawn_ApparelTracker), "Notify_ApparelAdded"),
+               postfix: new HarmonyMethod(typeof(VEF_Monsters_Pawn_ApparelTracker_Patches), "ApparelAdded"));
+            harm.Patch(AccessTools.Method(typeof(Pawn_ApparelTracker), "Notify_ApparelRemoved"),
+               postfix: new HarmonyMethod(typeof(VEF_Monsters_Pawn_ApparelTracker_Patches), "ApparelRemoved"));
         }
     }
 }
