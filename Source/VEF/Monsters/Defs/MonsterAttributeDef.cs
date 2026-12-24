@@ -98,6 +98,8 @@ namespace VEF.Monsters
 
         public List<ThingDefCountClass> extraButcherProducts;
 
+        public float chanceForExtraButcherProducts = 1;
+
         public bool scaleButcherProductsByMeatAmount = true;
 
         public string forceLabel = "";
@@ -192,6 +194,8 @@ namespace VEF.Monsters
             if (!extraButcherProducts.NullOrEmpty())
             {
                 sb.AppendLineTagged("VQEMH_AdditionalButcherProducts".Translate().Colorize(ColoredText.TipSectionTitleColor) + ": " + extraButcherProducts.Select(x => $"{x.count}x {x.thingDef.label}").ToStringSafeEnumerable());
+                sb.AppendLineTagged("VQEMH_AdditionalButcherProductsChance".Translate(chanceForExtraButcherProducts.ToStringPercent()));
+
                 sb.AppendLine();
             }
             if (abilityToAdd != null)
@@ -323,7 +327,7 @@ namespace VEF.Monsters
             if (!extraButcherProducts.NullOrEmpty())
             {
                 yield return new StatDrawEntry(StatCategoryDefOf.BasicsPawn, "VQEMH_AdditionalButcherProducts".Translate(), extraButcherProducts.Select(x => $"{x.count}x {x.thingDef.label}").ToStringSafeEnumerable(),
-                "VQEMH_AdditionalButcherProducts_Desc".Translate(), 3550, null, extraButcherProducts.Select(x => new Dialog_InfoCard.Hyperlink(x.thingDef)).ToArray());
+                "VQEMH_AdditionalButcherProducts_Desc".Translate(chanceForExtraButcherProducts.ToStringPercent()), 3550, null, extraButcherProducts.Select(x => new Dialog_InfoCard.Hyperlink(x.thingDef)).ToArray());
             }
             if (abilityToAdd != null)
             {

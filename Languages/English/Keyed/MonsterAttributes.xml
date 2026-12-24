@@ -13,7 +13,8 @@
 	<VQEMH_MeatType>Meat type</VQEMH_MeatType>
 	<VQEMH_MeatType_Desc>The meat type that will be produced when the animal is butchered</VQEMH_MeatType_Desc>
 	<VQEMH_AdditionalButcherProducts>Additional butchery products</VQEMH_AdditionalButcherProducts>
-	<VQEMH_AdditionalButcherProducts_Desc>Additional butchery products (besides leather and meat) that will be produced when the animal is butchered</VQEMH_AdditionalButcherProducts_Desc>
+	<VQEMH_AdditionalButcherProducts_Desc>Additional butchery products (besides leather and meat) that will be produced when the animal is butchered. Chance to get these is {0}</VQEMH_AdditionalButcherProducts_Desc>
+	<VQEMH_AdditionalButcherProductsChance>Chance: {0}</VQEMH_AdditionalButcherProductsChance>
 	<VQEMH_MonsterNotTameable>The monster refuses to be tamed!</VQEMH_MonsterNotTameable>
 	<VQEMH_AbilityAdded>Ability added</VQEMH_AbilityAdded>
 	<VQEMH_AbilityAdded_Desc>This attribute will add this ability when present</VQEMH_AbilityAdded_Desc>

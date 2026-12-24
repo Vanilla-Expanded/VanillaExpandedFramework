@@ -29,7 +29,7 @@ namespace VEF.Monsters
                             yield return thing2;
                         }
                     }
-                    if (!attribute.extraButcherProducts.NullOrEmpty())
+                    if (!attribute.extraButcherProducts.NullOrEmpty() && Rand.Chance(attribute.chanceForExtraButcherProducts))
                     {
                         foreach (ThingDefCountClass thingDefCountClass in attribute.extraButcherProducts)
                         {
