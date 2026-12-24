@@ -28,5 +28,5 @@
 	<VQEMH_MaximumAttributes>Maximum attributes</VQEMH_MaximumAttributes>
 	<VQEMH_MaximumAttributesDesc>The maximum possible amount of attributes for this monster or item.</VQEMH_MaximumAttributesDesc>
 	<VQEMH_WornEffects>Worn effects</VQEMH_WornEffects>
-	<VQEMH_AffectedByAttribute>Affecter by attribute: {0}</VQEMH_AffectedByAttribute>
+	<VQEMH_AffectedByAttribute>Affected by attribute: {0}</VQEMH_AffectedByAttribute>
 </LanguageData>
