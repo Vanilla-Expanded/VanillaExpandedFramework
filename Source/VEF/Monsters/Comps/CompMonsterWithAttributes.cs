@@ -287,6 +287,7 @@ namespace VEF.Monsters
 
                         StringBuilder report = new StringBuilder(stat.description);
                         report.AppendLine();
+                        report.AppendLine();
                         report.AppendLine("VQEMH_AffectedByAttribute".Translate(attribute.LabelCap));
                         report.AppendLine("VQEMH_StatOffset".Translate() + ": " + stat.ValueToString(value, ToStringNumberSense.Offset));
 
@@ -302,7 +303,7 @@ namespace VEF.Monsters
                         float value = modifier.value;
 
                         StringBuilder report = new StringBuilder(stat.description);
-                     
+                        report.AppendLine();
                         report.AppendLine();
                         report.AppendLine("VQEMH_AffectedByAttribute".Translate(attribute.LabelCap));
                         report.AppendLine("VQEMH_StatFactor".Translate() + ": " + stat.ValueToString(value, ToStringNumberSense.Factor));
@@ -320,6 +321,7 @@ namespace VEF.Monsters
 
                         StringBuilder report = new StringBuilder(stat.description);
                         report.AppendLine();
+                        report.AppendLine();
                         report.AppendLine("VQEMH_AffectedByAttribute".Translate(attribute.LabelCap));
                         report.AppendLine("VQEMH_StatOffset".Translate() + ": " +stat.ValueToString(value, ToStringNumberSense.Offset, !stat.formatString.NullOrEmpty()));
 
@@ -335,6 +337,7 @@ namespace VEF.Monsters
                         float value = modifier.value;
 
                         StringBuilder report = new StringBuilder(stat.description);
+                        report.AppendLine();
                         report.AppendLine();
                         report.AppendLine("VQEMH_AffectedByAttribute".Translate(attribute.LabelCap));
                         report.AppendLine("VQEMH_StatFactor".Translate() + ": " +stat.ValueToString(value, ToStringNumberSense.Factor));
