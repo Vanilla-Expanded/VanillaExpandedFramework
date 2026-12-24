@@ -13,10 +13,10 @@ namespace VEF.Monsters
 
         public static void ApplyStatModifiers(StatDef ___stat, StatRequest req, ref float __result)
         {
-            Pawn pawn = req.Thing as Pawn;
-            if (pawn != null)
+            Thing thing = req.Thing as Thing;
+            if (thing != null)
             {
-                if (pawn.MonsterAttributes is CompMonsterWithAttributes comp)
+                if (thing.MonsterAttributes is CompMonsterWithAttributes comp)
                 {
 
                     List<MonsterAttributeDef> attributeListForReading = comp.attributes;
@@ -59,6 +59,7 @@ namespace VEF.Monsters
 
 
                 }
+                Pawn pawn = req.Thing as Pawn;
                 // Apparel attribute modifiers.
                 if (pawn?.apparel?.WornApparel != null)
                 {

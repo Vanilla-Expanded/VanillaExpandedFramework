@@ -2,6 +2,8 @@
 <LanguageData>
 	<VQEMH_StatsReport_Attributes>Relevant monster attributes</VQEMH_StatsReport_Attributes>
 	<VQEMH_StatsReport_Apparel>Relevant apparel attributes</VQEMH_StatsReport_Apparel>
+	<VQEMH_StatOffset>Stat offset:</VQEMH_StatOffset>
+	<VQEMH_StatFactor>Stat factor:</VQEMH_StatFactor>
 	<VQEMH_AttributeCategory>Attribute category</VQEMH_AttributeCategory>
 	<VQEMH_AttributeCategoryDesc>The category of attributes this particular attribute belongs to</VQEMH_AttributeCategoryDesc>
 	<VQEMH_PowerLevel>Power level</VQEMH_PowerLevel>
@@ -26,5 +28,5 @@
 	<VQEMH_MaximumAttributes>Maximum attributes</VQEMH_MaximumAttributes>
 	<VQEMH_MaximumAttributesDesc>The maximum possible amount of attributes for this monster or item.</VQEMH_MaximumAttributesDesc>
 	<VQEMH_WornEffects>Worn effects</VQEMH_WornEffects>
-	
+	<VQEMH_AffectedByAttribute>Affecter by attribute: {0}</VQEMH_AffectedByAttribute>
 </LanguageData>

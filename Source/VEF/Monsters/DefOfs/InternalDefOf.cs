@@ -46,6 +46,11 @@ namespace VEF.Monsters
 
         public static JobDef VQEMH_MonsterHunt;
 
+        public static StatCategoryDef VEF_AttributeEquippedStatOffsets;
+        public static StatCategoryDef VEF_AttributeEquippedStatFactors;
+        public static StatCategoryDef VEF_AttributeStatOffsets;
+        public static StatCategoryDef VEF_AttributeStatFactors;
+
         static InternalDefOf()
         {
             DefOfHelper.EnsureInitializedInCtor(typeof(InternalDefOf));

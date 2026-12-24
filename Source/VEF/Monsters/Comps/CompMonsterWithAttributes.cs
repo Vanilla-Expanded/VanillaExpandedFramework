@@ -278,6 +278,39 @@ namespace VEF.Monsters
 
             foreach (MonsterAttributeDef attribute in attributes)
             {
+                if (!attribute.statOffsets.NullOrEmpty())
+                {
+                    foreach (StatModifier modifier in attribute.statOffsets)
+                    {
+                        StatDef stat = modifier.stat;
+                        float value = modifier.value;
+
+                        StringBuilder report = new StringBuilder(stat.description);
+                        report.AppendLine();
+                        report.AppendLine("VQEMH_AffectedByAttribute".Translate(attribute.LabelCap));
+                        report.AppendLine("VQEMH_StatOffset".Translate() + ": " + stat.ValueToString(value, ToStringNumberSense.Offset));
+
+                        yield return new StatDrawEntry(InternalDefOf.VEF_AttributeStatOffsets, stat, value, StatRequest.ForEmpty(), ToStringNumberSense.Offset, null, forceUnfinalizedMode: true).SetReportText(report.ToString());
+                    }
+                }
+
+                if (!attribute.statFactors.NullOrEmpty())
+                {
+                    foreach (StatModifier modifier in attribute.statFactors)
+                    {
+                        StatDef stat = modifier.stat;
+                        float value = modifier.value;
+
+                        StringBuilder report = new StringBuilder(stat.description);
+                     
+                        report.AppendLine();
+                        report.AppendLine("VQEMH_AffectedByAttribute".Translate(attribute.LabelCap));
+                        report.AppendLine("VQEMH_StatFactor".Translate() + ": " + stat.ValueToString(value, ToStringNumberSense.Factor));
+
+                        yield return new StatDrawEntry(InternalDefOf.VEF_AttributeStatFactors, stat, value, StatRequest.ForEmpty(), ToStringNumberSense.Factor, null, forceUnfinalizedMode: true).SetReportText(report.ToString());
+                    }
+                }
+
                 if (!attribute.equippedStatOffsets.NullOrEmpty())
                 {
                     foreach (StatModifier modifier in attribute.equippedStatOffsets)
@@ -287,12 +320,10 @@ namespace VEF.Monsters
 
                         StringBuilder report = new StringBuilder(stat.description);
                         report.AppendLine();
-                        report.AppendLine();
-                        report.AppendLine("StatsReport_BaseValue".Translate() + ": " +stat.ValueToString(value, ToStringNumberSense.Offset, stat.finalizeEquippedStatOffset));
-                        report.AppendLine();
-                        report.AppendLine("StatsReport_FinalValue".Translate() + ": " +stat.ValueToString(value, ToStringNumberSense.Offset, !stat.formatString.NullOrEmpty()));
+                        report.AppendLine("VQEMH_AffectedByAttribute".Translate(attribute.LabelCap));
+                        report.AppendLine("VQEMH_StatOffset".Translate() + ": " +stat.ValueToString(value, ToStringNumberSense.Offset, !stat.formatString.NullOrEmpty()));
 
-                        yield return new StatDrawEntry(StatCategoryDefOf.EquippedStatOffsets,stat,value,StatRequest.ForEmpty(),ToStringNumberSense.Offset,null,forceUnfinalizedMode: true).SetReportText(report.ToString());
+                        yield return new StatDrawEntry(InternalDefOf.VEF_AttributeEquippedStatOffsets,stat,value,StatRequest.ForEmpty(),ToStringNumberSense.Offset,null,forceUnfinalizedMode: true).SetReportText(report.ToString());
                     }
                 }
 
@@ -305,13 +336,10 @@ namespace VEF.Monsters
 
                         StringBuilder report = new StringBuilder(stat.description);
                         report.AppendLine();
-                        report.AppendLine();
-                        report.AppendLine("StatsReport_BaseValue".Translate() + ": " +stat.ValueToString(value, ToStringNumberSense.Factor));
+                        report.AppendLine("VQEMH_AffectedByAttribute".Translate(attribute.LabelCap));
+                        report.AppendLine("VQEMH_StatFactor".Translate() + ": " +stat.ValueToString(value, ToStringNumberSense.Factor));
 
-                        report.AppendLine();
-                        report.AppendLine("StatsReport_FinalValue".Translate() + ": " +stat.ValueToString(value, ToStringNumberSense.Factor));
-
-                        yield return new StatDrawEntry(StatCategoryDefOf.EquippedStatOffsets,stat,value,StatRequest.ForEmpty(),ToStringNumberSense.Factor,null,forceUnfinalizedMode: true).SetReportText(report.ToString());
+                        yield return new StatDrawEntry(InternalDefOf.VEF_AttributeEquippedStatFactors, stat,value,StatRequest.ForEmpty(),ToStringNumberSense.Factor,null,forceUnfinalizedMode: true).SetReportText(report.ToString());
                     }
                 }
             }

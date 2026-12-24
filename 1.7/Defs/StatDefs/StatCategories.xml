@@ -1,0 +1,24 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+	<!--=============== Virtual categories ==============-->
+	<StatCategoryDef>
+		<defName>VEF_AttributeEquippedStatOffsets</defName>
+		<label>Offsets when equipped (from attributes)</label>
+		<displayOrder>70</displayOrder>
+	</StatCategoryDef>
+	<StatCategoryDef>
+		<defName>VEF_AttributeEquippedStatFactors</defName>
+		<label>Factors when equipped (from attributes)</label>
+		<displayOrder>71</displayOrder>
+	</StatCategoryDef>
+	<StatCategoryDef>
+		<defName>VEF_AttributeStatOffsets</defName>
+		<label>Stat offsets (from attributes)</label>
+		<displayOrder>72</displayOrder>
+	</StatCategoryDef>
+	<StatCategoryDef>
+		<defName>VEF_AttributeStatFactors</defName>
+		<label>Stat factors (from attributes)</label>
+		<displayOrder>73</displayOrder>
+	</StatCategoryDef>
+</Defs>

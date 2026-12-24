@@ -233,7 +233,7 @@ namespace VEF.Monsters
                     }
                 }
             }
-            
+
             if (!conditionalStatAffecters.NullOrEmpty())
             {
                 for (int num2 = 0; num2 < conditionalStatAffecters.Count; num2++)
@@ -252,17 +252,7 @@ namespace VEF.Monsters
                     }
                 }
             }
-            if (!equippedStatFactors.NullOrEmpty())
-            {
-                for (int i = 0; i < equippedStatFactors.Count; i++)
-                {
-                    StatModifier statModifier = equippedStatFactors[i];
-                    if (statModifier.stat.CanShowWithLoadedMods())
-                    {
-                        AppendWornEffectLine(statModifier.stat.LabelCap + " " + statModifier.ToStringAsFactor);
-                    }
-                }
-            }
+
             if (!statOffsets.NullOrEmpty())
             {
                 for (int l = 0; l < statOffsets.Count; l++)
@@ -274,7 +264,7 @@ namespace VEF.Monsters
                     }
                 }
             }
-            
+
             if (!conditionalStatAffecters.NullOrEmpty())
             {
                 for (int num5 = 0; num5 < conditionalStatAffecters.Count; num5++)
@@ -290,6 +280,17 @@ namespace VEF.Monsters
                         {
                             AppendEffectLine(statModifier4.stat.LabelCap + " " + statModifier4.ValueToStringAsOffset + " (" + conditionalStatAffecters[num5].Label.UncapitalizeFirst() + ")");
                         }
+                    }
+                }
+            }
+            if (!equippedStatFactors.NullOrEmpty())
+            {
+                for (int i = 0; i < equippedStatFactors.Count; i++)
+                {
+                    StatModifier statModifier = equippedStatFactors[i];
+                    if (statModifier.stat.CanShowWithLoadedMods())
+                    {
+                        AppendWornEffectLine(statModifier.stat.LabelCap + " " + statModifier.ToStringAsFactor);
                     }
                 }
             }
