@@ -31,7 +31,7 @@ namespace VEF.Monsters
             DrawAttributesInfo(new Rect(0f, 20f, size.x, size.y - 20f), Find.Selector.SingleSelectedThing, 550f, ref size, ref scrollPosition);
         }
 
-        private static Thing ThingForAttributes(Thing thing)
+        public static Thing ThingForAttributes(Thing thing)
         {
             Pawn pawn = thing as Pawn;
             if (pawn != null)
@@ -43,12 +43,8 @@ namespace VEF.Monsters
             {
                 return corpse.InnerPawn;
             }
-            if (thing.HasThingCategory(ThingCategoryDefOf.EggsFertilized) || thing is Building)
-            {
-                return thing;
-            }
-
-            return null;
+           
+            return thing;
         }
 
 
@@ -56,7 +52,7 @@ namespace VEF.Monsters
         {
 
             Thing thing = ThingForAttributes(Find.Selector.SingleSelectedThing);
-            if (thing?.MonsterAttributes is CompMonsterWithAttributes comp && comp.active && !comp.attributes.NullOrEmpty())
+            if (thing?.MonsterAttributes is CompMonsterWithAttributes comp && comp.active)
             {
                 return true;
             }

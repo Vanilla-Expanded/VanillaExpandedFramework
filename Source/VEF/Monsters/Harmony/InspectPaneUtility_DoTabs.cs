@@ -18,11 +18,9 @@ namespace VEF.Monsters
             }
 
             Thing thing = Find.Selector.SingleSelectedThing;
-            Pawn pawn = thing as Pawn ?? (thing as Corpse)?.InnerPawn;
+            Thing thingWithComp = ITab_MonsterAttributes.ThingForAttributes(thing);
 
-            string label = pawn?.MonsterAttributes is CompMonsterWithAttributes comp
-                ? comp.Props.tabLabel
-                : "VQEMH_TabMonster";
+            string label = thing?.MonsterAttributes is CompMonsterWithAttributes comp ? comp.Props.tabLabel : "VQEMH_TabMonster";
 
             foreach (InspectTabBase tab in pane.CurTabs)
             {
