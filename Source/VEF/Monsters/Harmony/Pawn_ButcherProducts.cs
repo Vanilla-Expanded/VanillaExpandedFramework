@@ -2,6 +2,7 @@
 using RimWorld;
 using System.Collections.Generic;
 using Verse;
+using Waylith.Math;
 
 namespace VEF.Monsters
 {
@@ -36,8 +37,9 @@ namespace VEF.Monsters
                             float num = attribute.scaleButcherProductsByMeatAmount ? __instance.GetStatValue(StatDefOf.MeatAmount) / 140 * efficiency : efficiency;
                             if (num > 0)
                             {
+                                int count = Mathf.Max(1, (int)(thingDefCountClass.count * num));
                                 Thing thing = ThingMaker.MakeThing(thingDefCountClass.thingDef);
-                                thing.stackCount = (int)(thingDefCountClass.count * num);
+                                thing.stackCount = count;
                                 yield return thing;
                             }
                         }

@@ -25,10 +25,8 @@ namespace VEF.Monsters
 
         public static void AddAttribute(CompMonsterWithAttributes comp, MonsterAttributeDef attribute)
         {
-            if (comp?.attributes?.Contains(attribute) == true) return;
-            comp?.attributes?.Add(attribute);
-            comp?.AddUnlockedWorkTypes(attribute);
-            comp?.AddUnlockedWorkGivers(attribute);
+            if (comp?.attributes?.Contains(attribute) == true || attribute is null) return;
+            comp?.attributes?.Add(attribute);         
             comp?.cachedLeatherColor = Color.white;
             comp?.InvalidateDescription();
 
@@ -45,7 +43,8 @@ namespace VEF.Monsters
             Pawn pawn = comp.parent as Pawn;
             if (pawn != null)
             {
-
+                comp?.AddUnlockedWorkTypes(attribute);
+                comp?.AddUnlockedWorkGivers(attribute);
                 if (attribute.hediffToAdd != null)
                 {
                     pawn.health.AddHediff(attribute.hediffToAdd);
@@ -90,10 +89,7 @@ namespace VEF.Monsters
 
         public static void RemoveAttribute(CompMonsterWithAttributes comp, MonsterAttributeDef attribute)
         {
-            if (comp?.attributes?.Remove(attribute) != true) return;
-
-            comp.RemoveUnlockedWorkTypes(attribute);
-            comp.RemoveUnlockedWorkGivers(attribute);
+            if (comp?.attributes?.Remove(attribute) != true) return;         
             comp.cachedLeatherColor = Color.white;
             comp.InvalidateDescription();
             foreach (StatModifier statModifier in attribute.statFactors)
@@ -107,7 +103,8 @@ namespace VEF.Monsters
             Pawn pawn = comp?.parent as Pawn;
             if (pawn != null)
             {
-
+                comp.RemoveUnlockedWorkTypes(attribute);
+                comp.RemoveUnlockedWorkGivers(attribute);
                 if (attribute.hediffToAdd != null)
                 {
                     Hediff hediffToRemove = pawn.health.hediffSet.GetFirstHediffOfDef(attribute.hediffToAdd);
