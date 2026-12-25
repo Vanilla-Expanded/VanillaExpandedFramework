@@ -342,7 +342,7 @@ namespace VEF.Monsters
             }
 
             yield return new StatDrawEntry(StatCategoryDefOf.BasicsImportant, "VQEMH_PowerLevel".Translate(), powerLevel.ToString(), "VQEMH_PowerLevelDesc".Translate(), 4080);
-            yield return new StatDrawEntry(StatCategoryDefOf.BasicsImportant, "VQEMH_AttributeCategory".Translate(), category.LabelCap, "VQEMH_AttributeCategoryDesc".Translate(), 4081);
+            yield return new StatDrawEntry(StatCategoryDefOf.BasicsImportant, "VQEMH_AttributeCategory".Translate(), category.LabelCap, "VQEMH_AttributeCategoryDesc".Translate(category.description), 4081);
 
             if (!crossbreedsWith.NullOrEmpty())
             {

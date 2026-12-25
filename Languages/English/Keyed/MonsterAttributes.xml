@@ -5,7 +5,7 @@
 	<VQEMH_StatOffset>Stat offset:</VQEMH_StatOffset>
 	<VQEMH_StatFactor>Stat factor:</VQEMH_StatFactor>
 	<VQEMH_AttributeCategory>Attribute category</VQEMH_AttributeCategory>
-	<VQEMH_AttributeCategoryDesc>The category of attributes this particular attribute belongs to</VQEMH_AttributeCategoryDesc>
+	<VQEMH_AttributeCategoryDesc>The category of attributes this particular attribute belongs to.\n\n{0}</VQEMH_AttributeCategoryDesc>
 	<VQEMH_PowerLevel>Power level</VQEMH_PowerLevel>
 	<VQEMH_PowerLevelDesc>The relative power level of this monster attribute</VQEMH_PowerLevelDesc>
 	<VQEMH_PowerLevelDesc_Complete>Power level indicates the total difficulty that the monster will pose. It’s derived from all the attributes present on the monster.</VQEMH_PowerLevelDesc_Complete>
