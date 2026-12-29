@@ -42,7 +42,7 @@ namespace VEF.AnimalBehaviours
             {
 
                 Pawn pawn = parent as Pawn;
-                if (pawn != null)
+                if (pawn != null && !pawn.IsShambler)
                 {
                     if (Props.goWild)
                     {
