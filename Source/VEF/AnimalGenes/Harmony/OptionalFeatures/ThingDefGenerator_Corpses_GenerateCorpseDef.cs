@@ -14,9 +14,9 @@ namespace VEF.AnimalGenes
     public static class VEF_AnimalGenes_ThingDefGenerator_Corpses_GenerateCorpseDef_Patch
     {
         [HarmonyPostfix]
-        public static void HandleCorpses(ThingDef pawnDef, ThingDef __result)
+        public static void HandleCorpses(ThingDef pawnDef, bool hotReload, ThingDef __result)
         {
-            if (pawnDef.race?.Animal != true)
+            if (pawnDef.race?.Animal != true || hotReload)
                 return;
 
             if (!__result.inspectorTabs.Contains(typeof(ITab_AnimalGenes)))

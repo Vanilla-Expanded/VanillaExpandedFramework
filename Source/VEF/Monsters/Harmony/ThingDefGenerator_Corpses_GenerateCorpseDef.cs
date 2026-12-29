@@ -15,9 +15,9 @@ namespace VEF.Monsters
     public static class VEF_Monsters_ThingDefGenerator_Corpses_GenerateCorpseDef_Patch
     {
         [HarmonyPostfix]
-        public static void HandleCorpses(ThingDef pawnDef, ThingDef __result)
+        public static void HandleCorpses(ThingDef pawnDef, bool hotReload,ThingDef __result)
         {
-            if (pawnDef.HasComp<CompMonsterWithAttributes>())
+            if (!hotReload && pawnDef.HasComp<CompMonsterWithAttributes>())
             {
                 if (!__result.inspectorTabs.Contains(typeof(ITab_MonsterAttributes)))
                 {
