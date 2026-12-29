@@ -131,6 +131,9 @@ namespace VEF.Monsters
         public HediffDef hediffAfterJumping;
         public HediffDef hediffToOthersAfterJumping;
 
+        //This field is only used by VQE Monster Hunt
+        public float verticalStatueOffset = 0.5f;
+
         public override IEnumerable<string> ConfigErrors()
         {
             foreach (string item in base.ConfigErrors())
