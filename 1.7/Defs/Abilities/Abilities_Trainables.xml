@@ -26,7 +26,7 @@
 		<cooldownTicksRange>1500</cooldownTicksRange>
 		<comps>
 			<li Class="VEF.AnimalBehaviours.CompProperties_ControlledBlinking">
-				<lockingTrainable>VEF_ControlledBlinking</lockingTrainable>
+				<lockingTrainable MayRequire="Ludeon.RimWorld.Odyssey">VEF_ControlledBlinking</lockingTrainable>
 			</li>
 		</comps>
 	</AbilityDef>
@@ -48,7 +48,7 @@
 				<compClass>VEF.AnimalBehaviours.CompAbilityEffect_GiveHediffTrainableLocked</compClass>
 				<hediffDef>VEF_Kamikaze</hediffDef>
 				<onlyApplyToSelf>true</onlyApplyToSelf>
-				<lockingTrainable>VEF_ControlledDetonation</lockingTrainable>
+				<lockingTrainable MayRequire="Ludeon.RimWorld.Odyssey">VEF_ControlledDetonation</lockingTrainable>
 			</li>
 		</comps>
 	</AbilityDef>
@@ -72,7 +72,7 @@
 				<hediffDef>VEF_ControlledInvisibility</hediffDef>
 				<onlyApplyToSelf>true</onlyApplyToSelf>
 				<durationSecondsOverride>50</durationSecondsOverride>
-				<lockingTrainable>VEF_ControlledInvisibility</lockingTrainable>
+				<lockingTrainable MayRequire="Ludeon.RimWorld.Odyssey">VEF_ControlledInvisibility</lockingTrainable>
 			</li>
 		</comps>
 	</AbilityDef>
