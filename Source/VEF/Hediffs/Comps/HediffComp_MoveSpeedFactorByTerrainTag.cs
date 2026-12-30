@@ -11,6 +11,15 @@ public class HediffComp_MoveSpeedFactorByTerrainTag : HediffComp
     {
         AddThings();
     }
+    
+    public override void CompExposeData()
+    {
+        base.CompExposeData();
+        if (Scribe.mode == LoadSaveMode.PostLoadInit)
+        {
+            this.AddThings();
+        }
+    }
 
     public override void CompPostPostRemoved()
     {
