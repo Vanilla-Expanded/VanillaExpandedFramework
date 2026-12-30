@@ -6,6 +6,8 @@ namespace VEF.AnimalBehaviours
 {
     public class CompAbilityEffect_ControlledBlinking : CompAbilityEffect
     {
+        public override bool ShouldHideGizmo => !parent.pawn.training.HasLearned(Props.lockingTrainable);
+
         public new CompProperties_ControlledBlinking Props => (CompProperties_ControlledBlinking)props;
 
         public override bool Valid(LocalTargetInfo target, bool throwMessages = false)

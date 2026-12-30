@@ -26,7 +26,7 @@
 		<cooldownTicksRange>1500</cooldownTicksRange>
 		<comps>
 			<li Class="VEF.AnimalBehaviours.CompProperties_ControlledBlinking">
-				
+				<lockingTrainable>VEF_ControlledBlinking</lockingTrainable>
 			</li>
 		</comps>
 	</AbilityDef>
@@ -44,10 +44,11 @@
 			<requireLineOfSight>false</requireLineOfSight>
 		</verbProperties>
 		<comps>
-			<li Class="CompProperties_AbilityGiveHediff">
-				<compClass>CompAbilityEffect_GiveHediff</compClass>
+			<li Class="VEF.AnimalBehaviours.CompProperties_AbilityGiveHediffTrainableLocked">
+				<compClass>VEF.AnimalBehaviours.CompAbilityEffect_GiveHediffTrainableLocked</compClass>
 				<hediffDef>VEF_Kamikaze</hediffDef>
 				<onlyApplyToSelf>true</onlyApplyToSelf>
+				<lockingTrainable>VEF_ControlledDetonation</lockingTrainable>
 			</li>
 		</comps>
 	</AbilityDef>
@@ -66,11 +67,12 @@
 			<requireLineOfSight>false</requireLineOfSight>
 		</verbProperties>
 		<comps>
-			<li Class="CompProperties_AbilityGiveHediff">
-				<compClass>CompAbilityEffect_GiveHediff</compClass>
+			<li Class="VEF.AnimalBehaviours.CompProperties_AbilityGiveHediffTrainableLocked">
+				<compClass>VEF.AnimalBehaviours.CompAbilityEffect_GiveHediffTrainableLocked</compClass>
 				<hediffDef>VEF_ControlledInvisibility</hediffDef>
 				<onlyApplyToSelf>true</onlyApplyToSelf>
 				<durationSecondsOverride>50</durationSecondsOverride>
+				<lockingTrainable>VEF_ControlledInvisibility</lockingTrainable>
 			</li>
 		</comps>
 	</AbilityDef>
