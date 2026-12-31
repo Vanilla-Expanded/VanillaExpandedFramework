@@ -372,7 +372,7 @@ namespace PipeSystem
             {
                 foreach (var process in processStack)
                 {
-                    process.ResetProcess(false);
+                    process.Notify_ParentDeSpawned(map);
                 }
                 var manager = CachedAdvancedProcessorsManager.GetFor(map);
                 manager.PickupDone(this);

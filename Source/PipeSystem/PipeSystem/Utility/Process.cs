@@ -1165,6 +1165,16 @@ namespace PipeSystem
         /// <param name="finished">Process finished normaly?</param>
         public void ResetOwners(bool finished)
         {
+            ResetOwnersOn(finished, parent.Map);
+        }
+
+        /// <summary>
+        /// Reset ingredients owners, refunding items on the given map
+        /// </summary>
+        /// <param name="finished">Process finished normaly?</param>
+        /// <param name="map">Map to refund items on. Can't be parent.Map while the parent is despawning, as it's already null</param>
+        private void ResetOwnersOn(bool finished, Map map)
+        {
             if (!finished && !def.destroyIngredientsDirectly && !(def.destroyIngredientsOnStart && tickLeft < ticksOrQualityTicks))
             {
                 // Refund ingredients
@@ -1172,21 +1182,26 @@ namespace PipeSystem
                 {
                     var owner = ingredientsOwners[i];
                     var linkedComp = ingredientsCompResources[i];
+                    var toRefund = owner.Count;
                     // Refund in net if possible
-                    if (linkedComp != null && linkedComp.PipeNet is PipeNet net && net.AvailableCapacity >= owner.Count)
+                    if (linkedComp != null)
                     {
-                        net.DistributeAmongStorage(owner.Count, out _);
+                        if (!parent.Spawned)
+                        {
+                            toRefund = RefundToAdjacentNets(linkedComp, toRefund);
+                        }
+                        else if (linkedComp.PipeNet is PipeNet net && net.AvailableCapacity >= toRefund)
+                        {
+                            net.DistributeAmongStorage(toRefund, out _);
+                            toRefund = 0;
+                        }
                     }
                     // Refund as item
-                    else if (owner.ThingDef is ThingDef def)
+                    if (toRefund > 0 && owner.ThingDef is ThingDef def)
                     {
-                        if (owner.Count > 0)
-                        {
-                            var thing = ThingMaker.MakeThing(def);
-                            thing.stackCount = owner.Count;
-                            GenPlace.TryPlaceThing(thing, adjCells.RandomElement(), parent.Map, ThingPlaceMode.Near);
-                        }
-
+                        var thing = ThingMaker.MakeThing(def);
+                        thing.stackCount = toRefund;
+                        GenPlace.TryPlaceThing(thing, adjCells.RandomElement(), map, ThingPlaceMode.Near);
                     }
                     // Reset owner
                     owner.Reset();
@@ -1199,6 +1214,53 @@ namespace PipeSystem
                     ingredientsOwners[i].Reset();
             }
         }
+
+        /// <summary>
+        /// Refund resource to the nets next to the despawned parent. The parent's own comp can't be used for it: depending on
+        /// the order of comps, its net may have already been destroyed and rebuilt (possibly as several nets) without the parent.
+        /// </summary>
+        /// <param name="linkedComp">Parent's comp for the resource to refund</param>
+        /// <param name="amount">Amount to refund</param>
+        /// <returns>Amount that didn't fit in any net</returns>
+        private int RefundToAdjacentNets(CompResource linkedComp, int amount)
+        {
+            if (amount <= 0)
+                return 0;
+
+            var nets = linkedComp.PipeNetManager.GetAdjacentNets(parent, linkedComp.Props.pipeNet);
+            for (var i = 0; i < nets.Count && amount > 0; i++)
+            {
+                // If the net wasn't rebuilt yet it still has the parent's own storages, anything put there would be lost
+                var storages = new List<CompResourceStorage>();
+                var capacity = 0f;
+                foreach (var storage in nets[i].storages)
+                {
+                    if (storage.parent != parent)
+                    {
+                        storages.Add(storage);
+                        capacity += storage.AmountCanAccept;
+                    }
+                }
+
+                var toStore = Mathf.Min(amount, Mathf.FloorToInt(capacity));
+                if (toStore > 0)
+                {
+                    nets[i].DistributeAmongStorage(toStore, out _, storages, false);
+                    amount -= toStore;
+                }
+            }
+            return amount;
+        }
+
+		/// <summary>
+		/// Refund ingredients and reset the process when the parent was despawned
+		/// </summary>
+		/// <param name="map">Map the parent was despawned from</param>
+		public void Notify_ParentDeSpawned(Map map)
+		{
+			ResetOwnersOn(false, map);  // Refund first, ResetProcess would use the parent's map, which is null now
+			ResetProcess(false);
+		}
 
 		/// <summary>
 		/// Reset all thingAndResourceOwner

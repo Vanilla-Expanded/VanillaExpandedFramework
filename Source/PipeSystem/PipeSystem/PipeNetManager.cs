@@ -126,6 +126,34 @@ namespace PipeSystem
         }
 
         /// <summary>
+        /// Get all the nets of the given resource that a thing touches. Also works for a thing that was just despawned from this map.
+        /// </summary>
+        /// <param name="thing">Thing to look around</param>
+        /// <param name="pipeNet">Resource the nets need to manage</param>
+        /// <returns>List of nets, without the duplicates</returns>
+        internal List<PipeNet> GetAdjacentNets(Thing thing, PipeNetDef pipeNet)
+        {
+            var nets = new List<PipeNet>();
+            foreach (var other in NeighbourThingsCardinalAndSameInside(thing))
+            {
+                if (other == thing || other is not ThingWithComps thingWithComps)
+                    continue;
+
+                foreach (var comp in thingWithComps.GetComps<CompResource>())
+                {
+                    if (comp.TransmitResourceNow
+                        && comp.Props.pipeNet == pipeNet
+                        && comp.PipeNet is { } net
+                        && !nets.Contains(net))
+                    {
+                        nets.Add(net);
+                    }
+                }
+            }
+            return nets;
+        }
+
+        /// <summary>
         /// Destroy a spawned thing and spawn another one in its place, keeping the PipeNet(s) the old thing was part of.
         /// Destroying a connector normally destroys its whole net and rebuilds it from the neighbours, which is slow on large nets.
         /// Since the replacement takes the same cells, the net layout doesn't change, so its comps join the old nets directly.
