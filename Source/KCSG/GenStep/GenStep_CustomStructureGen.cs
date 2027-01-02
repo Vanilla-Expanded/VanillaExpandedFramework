@@ -2,6 +2,7 @@
 using System.Linq;
 using RimWorld;
 using RimWorld.BaseGen;
+using RimWorld.Planet;
 using UnityEngine;
 using Verse;
 
@@ -13,6 +14,8 @@ namespace KCSG
         public bool clearFogInRect = false;
         public bool preventBridgeable = false;
         public bool avoidRivers = false;
+        public List<BiomeDef> ExcludeBiomes = new List<BiomeDef>();
+        public List<string> AvoidBiomeFeature = new List<string>();
         public bool spawnInRandomFreeLocation = false;
 
         public List<StructureLayoutDef> structureLayoutDefs = new List<StructureLayoutDef>();
@@ -26,6 +29,29 @@ namespace KCSG
         public float scatterChance = 0.4f;
 
         public bool scaleWithQuest = false;
+
+        private bool FiltersBiomeFeatures => !AvoidBiomeFeature.NullOrEmpty() && ModsConfig.OdysseyActive;
+
+        internal bool HasTileRestrictions => avoidRivers || !ExcludeBiomes.NullOrEmpty() || FiltersBiomeFeatures;
+
+        internal bool AllowsTile(PlanetTile tile)
+        {
+            if (!tile.Valid) return false;
+            var candidate = tile.Tile;
+            if (ExcludeBiomes != null && ExcludeBiomes.Contains(candidate.PrimaryBiome)) return false;
+            if (avoidRivers && candidate is SurfaceTile surface && !surface.Rivers.NullOrEmpty()) return false;
+            if (!FiltersBiomeFeatures) return true;
+
+            var landmark = candidate.Landmark?.def;
+            if (landmark != null && AvoidBiomeFeature.Contains(landmark.defName)) return false;
+
+            var mutators = candidate.Mutators;
+            for (int i = 0; i < mutators.Count; i++)
+            {
+                if (mutators[i] is { } mutator && AvoidBiomeFeature.Contains(mutator.defName)) return false;
+            }
+            return true;
+        }
 
         public override int SeedPart => 916595355;
 

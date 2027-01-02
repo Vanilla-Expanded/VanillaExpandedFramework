@@ -14,32 +14,32 @@ namespace KCSG
     internal static class QuestSiteRivers
     {
         [ThreadStatic]
-        private static bool avoidRivers;
+        private static Predicate<PlanetTile> siteFilter;
 
         [HarmonyPrepare]
         private static bool Prepare()
         {
-            return DefDatabase<GenStepDef>.AllDefsListForReading.Any(step => step.linkWithSite != null && AvoidsRivers(step));
+            return DefDatabase<GenStepDef>.AllDefsListForReading.Any(step =>
+                step.linkWithSite != null && step.genStep is GenStep_CustomStructureGen { HasTileRestrictions: true });
         }
 
-        private static bool AvoidsRivers(GenStepDef step)
+        private static Predicate<PlanetTile> Combine(Predicate<PlanetTile> original, Predicate<PlanetTile> filter)
         {
-            return step.genStep is GenStep_CustomStructureGen { avoidRivers: true };
+            if (filter == null) return original;
+            if (original == null) return filter;
+            return tile => filter(tile) && original(tile);
         }
 
-        private static bool AvoidsRivers(SitePartDef part)
+        private static Predicate<PlanetTile> AddFilters(SitePartDef part, Predicate<PlanetTile> validator = null)
         {
-            return part != null && part.ExtraGenSteps.Any(AvoidsRivers);
-        }
+            if (part == null) return validator;
 
-        private static bool NoRiver(PlanetTile tile)
-        {
-            return tile.Valid && (tile.Tile is not SurfaceTile surface || surface.Rivers.NullOrEmpty());
-        }
-
-        private static Predicate<PlanetTile> Filter(Predicate<PlanetTile> original)
-        {
-            return original == null ? NoRiver : tile => NoRiver(tile) && original(tile);
+            foreach (var step in part.ExtraGenSteps)
+            {
+                if (step.genStep is GenStep_CustomStructureGen { HasTileRestrictions: true } gen)
+                    validator = Combine(validator, gen.AllowsTile);
+            }
+            return validator;
         }
 
         [HarmonyPrefix]
@@ -48,38 +48,43 @@ namespace KCSG
             new[] { ArgumentType.Normal, ArgumentType.Out, ArgumentType.Normal })]
         private static void FilterFrameworkSite(QuestNode_Site __instance, ref Predicate<PlanetTile> validator)
         {
-            if (AvoidsRivers(__instance.sitePartDef.GetValue(QuestGen.slate)))
-                validator = Filter(validator);
+            validator = AddFilters(__instance.sitePartDef.GetValue(QuestGen.slate), validator);
         }
 
-        private static bool AvoidsRivers(QuestNode_GetSiteTile node, Slate slate)
+        private static Predicate<PlanetTile> GetSiteFilter(QuestNode_GetSiteTile node, Slate slate)
         {
             var parts = node.sitePartDefs.GetValue(slate);
-            if (parts != null)
-                return parts.Any(AvoidsRivers);
+            if (parts == null)
+            {
+                var value = slate.Get<object>("sitePartDef");
+                if (value is string name)
+                    return AddFilters(DefDatabase<SitePartDef>.GetNamedSilentFail(name));
+                if (value is SitePartDef part)
+                    return AddFilters(part);
 
-            var value = slate.Get<object>("sitePartDef");
-            if (value is string name)
-                return AvoidsRivers(DefDatabase<SitePartDef>.GetNamedSilentFail(name));
-            if (value is SitePartDef part)
-                return AvoidsRivers(part);
+                parts = slate.Get<object>("sitePartDefs") as IEnumerable<SitePartDef>;
+                if (parts == null) return null;
+            }
 
-            return slate.Get<object>("sitePartDefs") is IEnumerable<SitePartDef> defs && defs.Any(AvoidsRivers);
+            Predicate<PlanetTile> filter = null;
+            foreach (var part in parts)
+                filter = AddFilters(part, filter);
+            return filter;
         }
 
         [HarmonyPrefix]
         [HarmonyPatch(typeof(QuestNode_GetSiteTile), "TryFindTile")]
-        private static void BeginSearch(QuestNode_GetSiteTile __instance, Slate slate, out bool __state)
+        private static void BeginSearch(QuestNode_GetSiteTile __instance, Slate slate, out Predicate<PlanetTile> __state)
         {
-            __state = avoidRivers;
-            avoidRivers = AvoidsRivers(__instance, slate);
+            __state = siteFilter;
+            siteFilter = GetSiteFilter(__instance, slate);
         }
 
         [HarmonyFinalizer]
         [HarmonyPatch(typeof(QuestNode_GetSiteTile), "TryFindTile")]
-        private static void EndSearch(bool __state)
+        private static void EndSearch(Predicate<PlanetTile> __state)
         {
-            avoidRivers = __state;
+            siteFilter = __state;
         }
 
         [HarmonyPostfix]
@@ -87,16 +92,16 @@ namespace KCSG
         [HarmonyPatch(typeof(FastTileFinder), nameof(FastTileFinder.Query))]
         private static void FilterCandidates(ref List<PlanetTile> __result)
         {
-            if (avoidRivers)
-                __result = __result.FindAll(NoRiver);
+            if (siteFilter != null)
+                __result = __result.FindAll(siteFilter);
         }
 
         [HarmonyPrefix]
         [HarmonyPatch(typeof(TileFinder), "TryFillFindTile")]
         private static void FilterFallback(ref Predicate<PlanetTile> validator)
         {
-            if (avoidRivers)
-                validator = Filter(validator);
+            if (siteFilter != null)
+                validator = Combine(validator, siteFilter);
         }
     }
 }
