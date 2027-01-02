@@ -8,6 +8,8 @@ namespace KCSG
     {
         static AllDefOf() => DefOfHelper.EnsureInitializedInCtor(typeof(AllDefOf));
 
+        public static QuestSiteDefaultsDef KCSG_QuestSiteDefaults;
+
         public static ThingDef KCSG_PowerConduit;
 
         public static ThingDef KCSG_LongMote_DustPuff;

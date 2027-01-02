@@ -2,6 +2,7 @@
 using System.Linq;
 using RimWorld;
 using RimWorld.BaseGen;
+using RimWorld.Planet;
 using UnityEngine;
 using Verse;
 
@@ -12,6 +13,9 @@ namespace KCSG
         public bool fullClear = false;
         public bool clearFogInRect = false;
         public bool preventBridgeable = false;
+        public bool avoidRivers = true;
+        public List<BiomeDef> ExcludeBiomes;
+        public List<string> AvoidBiomeFeature;
         public bool spawnInRandomFreeLocation = false;
 
         public List<StructureLayoutDef> structureLayoutDefs = new List<StructureLayoutDef>();
@@ -25,6 +29,36 @@ namespace KCSG
         public float scatterChance = 0.4f;
 
         public bool scaleWithQuest = false;
+
+        private List<BiomeDef> EffectiveExcludedBiomes => ExcludeBiomes ??= new List<BiomeDef> { BiomeDefOf.SeaIce };
+
+        private HashSet<string> excludedFeatures;
+
+        private HashSet<string> EffectiveExcludedFeatures => excludedFeatures ??= new HashSet<string>(
+            AvoidBiomeFeature ?? AllDefOf.KCSG_QuestSiteDefaults.avoidBiomeFeatures);
+
+        private bool FiltersBiomeFeatures => ModsConfig.OdysseyActive && EffectiveExcludedFeatures.Count > 0;
+
+        internal bool HasTileRestrictions => EffectiveExcludedBiomes.Count > 0 || avoidRivers || FiltersBiomeFeatures;
+
+        internal bool AllowsTile(PlanetTile tile)
+        {
+            if (!tile.Valid) return false;
+            var candidate = tile.Tile;
+            if (EffectiveExcludedBiomes.Contains(candidate.PrimaryBiome)) return false;
+            if (avoidRivers && candidate is SurfaceTile surface && !surface.Rivers.NullOrEmpty()) return false;
+            if (!FiltersBiomeFeatures) return true;
+
+            var landmark = candidate.Landmark?.def;
+            if (landmark != null && EffectiveExcludedFeatures.Contains(landmark.defName)) return false;
+
+            var mutators = candidate.Mutators;
+            for (int i = 0; i < mutators.Count; i++)
+            {
+                if (mutators[i] is { } mutator && EffectiveExcludedFeatures.Contains(mutator.defName)) return false;
+            }
+            return true;
+        }
 
         public override int SeedPart => 916595355;
 
