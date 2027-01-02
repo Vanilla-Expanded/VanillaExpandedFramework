@@ -17,7 +17,10 @@ namespace VEF.AnimalBehaviours
 
         // A list of animals that will only spawn on maps with rivers
         public static List<ThingDef> riverAnimals = new List<ThingDef>();
-   
+
+        // A list of animals that will only spawn on maps with coasts
+        public static List<ThingDef> coastAnimals = new List<ThingDef>();
+
         // A list of animals that don't have taming decay
         public static HashSet<ThingDef> notamingdecay_animals = new HashSet<ThingDef>();
 
@@ -219,8 +222,15 @@ namespace VEF.AnimalBehaviours
                 {
                     riverAnimals.Add(animal);
                 }
+            }
 
-
+            List<CoastNeedingAnimalDef> coastAnimalsTotal = DefDatabase<CoastNeedingAnimalDef>.AllDefsListForReading;
+            foreach (CoastNeedingAnimalDef individualList in coastAnimalsTotal)
+            {
+                foreach (ThingDef animal in individualList.coastNeedingAnimals)
+                {
+                    coastAnimals.Add(animal);
+                }
             }
 
         }

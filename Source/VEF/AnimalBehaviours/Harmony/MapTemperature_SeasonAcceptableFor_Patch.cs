@@ -30,23 +30,26 @@ namespace VEF.AnimalBehaviours
                 }
 
             }
-
-            if (animalRace != null && StaticCollectionsClass.riverAnimals.Contains(animalRace))
+            if(animalRace != null)
             {
-                SurfaceTile surfaceTile = ___map.Tile.Tile as SurfaceTile;
-                if (surfaceTile.Rivers == null)
+                if (StaticCollectionsClass.riverAnimals.Contains(animalRace))
                 {
-                    __result = false;
+                    SurfaceTile surfaceTile = ___map.Tile.Tile as SurfaceTile;
+                    if (surfaceTile.Rivers == null)
+                    {
+                        __result = false;
+                    }
+
                 }
-
-            }
-
-
+                if (StaticCollectionsClass.coastAnimals.Contains(animalRace))
+                {
+                    SurfaceTile surfaceTile = ___map.Tile.Tile as SurfaceTile;
+                    if (!surfaceTile.IsCoastal)
+                    {
+                        __result = false;
+                    }
+                }
+            }         
         }
     }
-
-
-
-
-
 }
