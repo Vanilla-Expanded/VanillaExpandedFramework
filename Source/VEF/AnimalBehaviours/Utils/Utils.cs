@@ -1,18 +1,11 @@
 ﻿using RimWorld;
-using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Reflection;
-using System.Text;
-using System.Threading.Tasks;
 using Verse;
-using static Unity.IO.LowLevel.Unsafe.AsyncReadManagerMetrics;
 
 namespace VEF.AnimalBehaviours
 {
     public static class Utils
     {
-
 
         public static float VacuumResistanceFromArmor(this Pawn pawn)
         {
@@ -28,11 +21,23 @@ namespace VEF.AnimalBehaviours
                         vacuumResistance += statValue;
                     }
                 }
-            }
-           
+            }        
             return vacuumResistance;
         }
 
-
+        public static IEnumerable<Hediff_Injury> GetInjuriesTendable(List<Hediff> hediffs)
+        {
+            int i = 0;
+            while (i < hediffs.Count)
+            {
+                Hediff_Injury hediff_Injury = hediffs[i] as Hediff_Injury;
+                if (hediff_Injury != null && hediff_Injury.TendableNow())
+                {
+                    yield return hediff_Injury;
+                }
+                int num = i + 1;
+                i = num;
+            }
+        }
     }
 }
