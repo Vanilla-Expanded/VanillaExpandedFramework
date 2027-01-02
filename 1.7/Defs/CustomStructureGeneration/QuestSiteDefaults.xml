@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <KCSG.QuestSiteDefaultsDef>
+    <defName>KCSG_QuestSiteDefaults</defName>
+    <avoidBiomeFeatures>
+      <li MayRequire="Ludeon.RimWorld.Odyssey">Lake</li>
+      <li MayRequire="Ludeon.RimWorld.Odyssey">LakeWithIsland</li>
+      <li MayRequire="Ludeon.RimWorld.Odyssey">LakeWithIslands</li>
+      <li MayRequire="Ludeon.RimWorld.Odyssey">ToxicLake</li>
+      <li MayRequire="Ludeon.RimWorld.Odyssey">Basin</li>
+      <li MayRequire="Ludeon.RimWorld.Odyssey">Wetland</li>
+      <li MayRequire="Ludeon.RimWorld.Odyssey">CoastalAtoll</li>
+      <li MayRequire="Ludeon.RimWorld.Odyssey">Archipelago</li>
+      <li MayRequire="Ludeon.RimWorld.Odyssey">Bay</li>
+      <li MayRequire="Ludeon.RimWorld.Odyssey">Cove</li>
+      <li MayRequire="Ludeon.RimWorld.Odyssey">Fjord</li>
+      <li MayRequire="Ludeon.RimWorld.Odyssey">Harbor</li>
+      <li MayRequire="Ludeon.RimWorld.Odyssey">Iceberg</li>
+      <li MayRequire="Ludeon.RimWorld.Odyssey">LavaLake</li>
+      <li MayRequire="Ludeon.RimWorld.Odyssey">LavaCrater</li>
+      <li MayRequire="Ludeon.RimWorld.Odyssey">LavaFlow</li>
+      <li MayRequire="Ludeon.RimWorld.Odyssey">InsectMegahive</li>
+      <li MayRequire="Ludeon.RimWorld.Odyssey">AncientGarrison</li>
+      <li MayRequire="Ludeon.RimWorld.Odyssey">AncientWarehouse</li>
+      <li MayRequire="Ludeon.RimWorld.Odyssey">AncientChemfuelRefinery</li>
+      <li MayRequire="Ludeon.RimWorld.Odyssey">AncientInfestedSettlement</li>
+      <li MayRequire="Ludeon.RimWorld.Odyssey">AncientLaunchSite</li>
+      <li MayRequire="Ludeon.RimWorld.Odyssey">AbandonedColonyTribal</li>
+      <li MayRequire="Ludeon.RimWorld.Odyssey">AbandonedColonyOutlander</li>
+      <li MayRequire="Ludeon.RimWorld.Odyssey">AncientRuins</li>
+      <li MayRequire="Ludeon.RimWorld.Odyssey">AncientRuins_Frozen</li>
+      <li MayRequire="VanillaExpanded.VExplorationE">VEE_CraterLake</li>
+      <li MayRequire="VanillaExpanded.VExplorationE">VEE_ToxicCrater</li>
+      <li MayRequire="VanillaExpanded.VExplorationE">VEE_Volcano</li>
+      <li MayRequire="VanillaExpanded.VExplorationE">VEE_CoralReef</li>
+      <li MayRequire="VanillaExpanded.VExplorationE">VEE_LoneIslandWithLake</li>
+      <li MayRequire="VanillaExpanded.VExplorationE">VEE_IceAndFire</li>
+      <li MayRequire="VanillaExpanded.VExplorationE">VEE_SulfuricLake</li>
+      <li MayRequire="VanillaExpanded.VExplorationE">VEE_ContaminatedReservoir</li>
+      <li MayRequire="VanillaExpanded.VExplorationE">VEE_LittoralDunes</li>
+      <li MayRequire="VanillaExpanded.VExplorationE">VEE_MangroveTerrain</li>
+      <li MayRequire="VanillaExpanded.VExplorationE">VEE_GlacialMoraine</li>
+      <li MayRequire="VanillaExpanded.VExplorationE">VEE_Moor</li>
+      <li MayRequire="VanillaExpanded.VExplorationE">VEE_LushLavaFields</li>
+      <li MayRequire="VanillaExpanded.VExplorationE">VEE_QuicksandPits</li>
+      <li MayRequire="VanillaExpanded.VExplorationE">VEE_RisingWaters</li>
+      <li MayRequire="VanillaExpanded.VExplorationE">VEE_DetachedIceberg</li>
+      <li MayRequire="VanillaExpanded.VExplorationE">VEE_LoneIslandWithMountain</li>
+      <li MayRequire="VanillaExpanded.VExplorationE">VEE_ResurgentCaldera</li>
+      <li MayRequire="VanillaExpanded.VExplorationE">VEE_WindBlownPlateau</li>
+      <li MayRequire="VanillaExpanded.VExplorationE">VEE_SerpentineCanyons</li>
+      <li MayRequire="VanillaExpanded.VExplorationE">VEE_RockRidge</li>
+    </avoidBiomeFeatures>
+  </KCSG.QuestSiteDefaultsDef>
+</Defs>

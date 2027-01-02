@@ -13,9 +13,9 @@ namespace KCSG
         public bool fullClear = false;
         public bool clearFogInRect = false;
         public bool preventBridgeable = false;
-        public bool avoidRivers = false;
-        public List<BiomeDef> ExcludeBiomes = new List<BiomeDef>();
-        public List<string> AvoidBiomeFeature = new List<string>();
+        public bool avoidRivers = true;
+        public List<BiomeDef> ExcludeBiomes;
+        public List<string> AvoidBiomeFeature;
         public bool spawnInRandomFreeLocation = false;
 
         public List<StructureLayoutDef> structureLayoutDefs = new List<StructureLayoutDef>();
@@ -30,25 +30,32 @@ namespace KCSG
 
         public bool scaleWithQuest = false;
 
-        private bool FiltersBiomeFeatures => !AvoidBiomeFeature.NullOrEmpty() && ModsConfig.OdysseyActive;
+        private List<BiomeDef> EffectiveExcludedBiomes => ExcludeBiomes ??= new List<BiomeDef> { BiomeDefOf.SeaIce };
 
-        internal bool HasTileRestrictions => avoidRivers || !ExcludeBiomes.NullOrEmpty() || FiltersBiomeFeatures;
+        private HashSet<string> excludedFeatures;
+
+        private HashSet<string> EffectiveExcludedFeatures => excludedFeatures ??= new HashSet<string>(
+            AvoidBiomeFeature ?? AllDefOf.KCSG_QuestSiteDefaults.avoidBiomeFeatures);
+
+        private bool FiltersBiomeFeatures => ModsConfig.OdysseyActive && EffectiveExcludedFeatures.Count > 0;
+
+        internal bool HasTileRestrictions => EffectiveExcludedBiomes.Count > 0 || avoidRivers || FiltersBiomeFeatures;
 
         internal bool AllowsTile(PlanetTile tile)
         {
             if (!tile.Valid) return false;
             var candidate = tile.Tile;
-            if (ExcludeBiomes != null && ExcludeBiomes.Contains(candidate.PrimaryBiome)) return false;
+            if (EffectiveExcludedBiomes.Contains(candidate.PrimaryBiome)) return false;
             if (avoidRivers && candidate is SurfaceTile surface && !surface.Rivers.NullOrEmpty()) return false;
             if (!FiltersBiomeFeatures) return true;
 
             var landmark = candidate.Landmark?.def;
-            if (landmark != null && AvoidBiomeFeature.Contains(landmark.defName)) return false;
+            if (landmark != null && EffectiveExcludedFeatures.Contains(landmark.defName)) return false;
 
             var mutators = candidate.Mutators;
             for (int i = 0; i < mutators.Count; i++)
             {
-                if (mutators[i] is { } mutator && AvoidBiomeFeature.Contains(mutator.defName)) return false;
+                if (mutators[i] is { } mutator && EffectiveExcludedFeatures.Contains(mutator.defName)) return false;
             }
             return true;
         }
